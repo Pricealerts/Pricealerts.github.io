@@ -29,6 +29,7 @@ if (localStorage.base64Pctr) {
 
 //nta3 navbar saide bar
 
+
 const sidebar = document.createElement("div");
 //sidebar.id = 'sidebar';   #1c274c
 sidebar.className = "sidebar";
@@ -65,6 +66,7 @@ const navbar = document.createElement("nav");
 navbar.innerHTML = `
 <!-- Overlay -->
 		<div id="overlay" class="overlay"></div>
+		
 
 		<!-- Navbar -->
 		<div class="navbar">

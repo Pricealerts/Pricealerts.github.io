@@ -11,3 +11,5 @@ function cpAdr() {
 function gebi(pr) {
 	return document.getElementById(pr);
 }
+
+

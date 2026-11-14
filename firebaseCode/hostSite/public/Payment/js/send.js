@@ -35,16 +35,20 @@ onAuthStateChanged(auth, async user => {
 		//console.log("fat");
 	} else {
 		gebi("cntnr").innerHTML = `
+		<div id="pirantCntynr" class="pirantCntynr"></div>
 		<h2 style="border: none">الدفع الالكترونـــي</h2>
 			<div>
 				لم تسجل الدخول بعد سيتم تحويلك إلى صفحة تسجيل الدخول بعد
 			<span id="cronr">5</span>
 		</div> `;
 		let crn = 5;
-		setInterval(() => {
+		const intrval = setInterval(() => {
 			crn -= 1;
 			gebi("cronr").innerHTML = crn;
-			if (crn == 0) window.location.href = "/signin";
+			if (crn == 0) {
+				window.location.href = "/signin";
+				clearInterval(intrval);
+			}
 		}, 1000);
 	}
 });

@@ -29,6 +29,8 @@ async function cAllDatabase(data) {
 			rspns = await setAlerte(data);
 		} else if (action === "dltAlrt") {
 			rspns = await dltAlrt(data);
+		} else if (action === "paydClion") {
+			rspns = await paydClion(data);
 		} else if (
 			[
 				"sndMsgCnferIn",
@@ -180,8 +182,7 @@ async function cntctUser(data) {
 				شكرا`;
 			const sendMsg = await sendTelegramMessage(idChat, message);
 			if (sendMsg.success) {
-				gtChIdExixst = { c: 0 /* //counter */ /* p: data.paidOrNo  */ };
-				
+				gtChIdExixst = { c: 1, p: 0 };
 				await callDb.set(gtChIdExixst);
 				//rspns.status = "success";
 				rspns.okRspns = true;
@@ -193,24 +194,40 @@ async function cntctUser(data) {
 
 			return rspns;
 		}
-		//gtChIdExixst = getChId.val();
-		rspns.okRspns = true;
-		/* if (gtChIdExixst.c < 100 || gtChIdExixst.p) {
+
+		gtChIdExixst = getChId.val();
+		let { c, p } = gtChIdExixst;
+		const dfrns = new Date().getTime() - p;
+		if (c <= 5 || dfrns < 2678400000 /*31dy*/) {
+			if (dfrns > 2678400000) {
+				c++;
+				gtChIdExixst = { c, p };
+				await callDb.set(gtChIdExixst);
+			}
 			rspns.okRspns = true;
-		} else if (gtChIdExixst.c > 99 && !gtChIdExixst.p) {
+		} else if (c > 5 && dfrns > 2678400000) {
 			rspns.status = "notPaid";
 			rspns.okRspns = false;
 		} else {
 			rspns = { okRspns: false, status: "errorNotfond" };
-		} */
+		}
 		return rspns;
 	} catch (error) {
 		rspns.status = "notSuccess";
 		rspns.okRspns = false;
 		rspns.error = error;
-		console.log(`فشل  في cntctUser    ${data.s}  is : ${error}`);
 		return rspns;
 	}
 }
-
+async function paydClion(data) {
+	const idChat = data.idChat;
+	const callDb = db.ref(`allChatId/cht${idChat}`);
+	const getChId = await callDb.get();
+	let gtChIdExixst = getChId.val();
+	let { c, p } = gtChIdExixst;
+	p = new Date().getTime();
+	gtChIdExixst = { c, p };
+	await callDb.set(gtChIdExixst);
+	return {okRspns:true};
+}
 export { cAllDatabase };

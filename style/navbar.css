@@ -1,5 +1,5 @@
 /* --- الخطوط الأساسية وإعادة التعيين --- */
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap");
 :root {
 	--primary: #0f62fe;
 	--bg: #f5f7fa;
@@ -14,8 +14,9 @@
 	box-sizing: border-box;
 }
 body {
-    font-family: 'Cairo', sans-serif;
+	font-family: "Cairo", sans-serif;
 }
+
 /*------------------------------------------------------
   Navbar
 ------------------------------------------------------*/
@@ -129,7 +130,31 @@ body {
 .overlay.show {
 	display: block;
 }
-
+.payDv {
+	display: flex;
+	justify-content: center;
+	height: 100%;
+	align-items: center;
+}
+.plaquePay {
+	display: flex;
+	height: 300px;
+	width: 500px;
+	font-size: 25px;
+	text-align: center;
+	background: #fff;
+	align-content: center;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	padding: 30px;
+	border-radius: 10px;
+	gap: 20px;
+	flex-direction: column;
+}
+.plaquePay button {
+	width: fit-content;
+}
 /* زر الحساب في الأسفل */
 .accountBtn {
 	position: absolute;

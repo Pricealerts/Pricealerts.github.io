@@ -9,7 +9,9 @@ body {
 
 	padding: 20px;
 }
-
+.n{
+	display: none !important;
+}
 /* --- الحاوية الرئيسية --- */
 .container {
 	background-color: #ffffff;

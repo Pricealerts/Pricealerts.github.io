@@ -149,9 +149,10 @@ async function manageAlertOnFirebase(action, alertData = null) {
 		}
 		return true;
 	} else if (data.status == "notPaid") {
-		alertStatus.textContent =
+		geb('toPymnt').classList.remove("n");
+		/* alertStatus.textContent =
 			"انتهت صلاحية الإشتراك في النسخة المجانية عليك الإشتراك في النسخة المدفوعة لمواصلة العملية";
-		alertStatus.style.color = "red";
+		alertStatus.style.color = "red"; */
 		return false;
 	} else if (data.status == "notSuccess") {
 		alertStatus.textContent =
