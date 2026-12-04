@@ -7,16 +7,18 @@ let db;
 async function gtpymntDadi(data) {
 	const { sendTelegramMessage, dadiChatId } = await import("./fnctns.js");
 	if (!db) db = getDatabase();
-	const { cbn, adrs } = data;
+	const { cbn, adrs, eml } = data;
 	try {
-		const cobon = await db.ref(`cbns/${cbn}`).get();
-		if (!cobon.exists()) return { statusMsge: false };
-		const compte = cobon.val().c;
+		const c = await db.ref(`cbns/${cbn}/c`).get();
+		if (!c.exists()) return { statusMsge: false };
+		const compte=c.val()
 		const msag = ` مرحبا عبدالهادي:  <br />
-           صاحب هذا id : <br />
-		  	${adrs}
-		   يطلب ماله وهو <br />
-            ${compte}$ ,<br />
+           صاحب هذا العنوان : <br />
+		  	${adrs}<br />
+			email : <br />
+			${eml}<br />
+		  : يطلب ماله وهو <br />
+            ${compte}$ 
             `;
 		const chatIdAbdelhadi = dadiChatId();
 		await sendTelegramMessage(chatIdAbdelhadi, msag);

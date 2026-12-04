@@ -126,7 +126,11 @@ async function updateUserData(user, isNewUser) {
 		const uid = user.uid;
 		let idf = uid.slice(0, 5); // id finale
 		const userRef = await gtShrtUid(uid);
+		console.log(isNewUser);
+		
 		if (isNewUser) {
+			console.log('rah jdid');
+			
 			const lngth = userRef ? userRef.sid.length + 1 : 5;
 			idf = userRef ? uid.slice(0, lngth) : idf;
 			const userRef2 = ref(db, "users/" + idf);

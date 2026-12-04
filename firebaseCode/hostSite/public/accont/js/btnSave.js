@@ -163,7 +163,7 @@ function base64ToBlob(base64) {
 // localStorage.setItem("cmpt", cmpt);
 // localStorage.setItem("bnfs", bnfs);
 //Object.assign() y3tik wach kayn wtdkhl fih fi nfs lw9t  ktr mn 1 var
- gtCbn();
+gtCbn();
 async function gtCbn() {
 	if (localStorage.cbn) {
 		const bdy = { action: "ctCbn", smbl: { cbn: localStorage.cbn } };
@@ -186,9 +186,7 @@ async function gtCbn() {
 			});
 		}
 	}
-	
 }
-
 
 async function ftch(bdy) {
 	const url = "https://rqststocks-wgqzo7cltq-ew.a.run.app";
@@ -202,13 +200,14 @@ async function ftch(bdy) {
 }
 gebi("gtPymnt").addEventListener("click", async () => {
 	const adrs = gebi("adrs").value;
-	const bdy = { action: "gtpymntDadi", smbl: { cbn: localStorage.cbn, adrs } };
+	const smbl = { cbn: localStorage.cbn, adrs, eml: localStorage.userEmail };
+	const bdy = { action: "gtpymntDadi", smbl };
 	gebi("updtng").innerText = "جاري الإرسال ...";
 	gebi("updtng").style.color = "black";
 	const rspns = await ftch(bdy);
 	gebi("updtng").innerText = "";
-	const cardAdrs = gebi('cardAdrs')
-	if (rspns.statusMsge ) { 
+	const cardAdrs = gebi("cardAdrs");
+	if (rspns.statusMsge) {
 		cardAdrs.innerHTML = `
 				<div class="icon-circle">
 					<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"
@@ -221,8 +220,8 @@ gebi("gtPymnt").addEventListener("click", async () => {
 				<button class="btn" onclick="window.location.href='./'">
 					العودة للرئيسية
 				</button>`;
-	}else{
-		gebi("updtng").innerText = "حدث خطأ أعد المحاولة" 
+	} else {
+		gebi("updtng").innerText = "حدث خطأ أعد المحاولة";
 		gebi("updtng").style.color = "red";
 	}
 });
