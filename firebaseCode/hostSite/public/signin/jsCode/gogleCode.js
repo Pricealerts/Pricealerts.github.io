@@ -114,6 +114,8 @@ async function updateUserData(user, isNewUser) {
 		const uid = user.uid;
 		let idf = uid.slice(0, 5); // id finale
 		const userRef = await gtShrtUid(uid);
+
+		console.log('isNewUser is :');
 		console.log(isNewUser);
 
 		if (isNewUser) {
@@ -150,12 +152,19 @@ async function updateUserData(user, isNewUser) {
 			//console.log("img url is : " + imgUrl);
 			let srcImg = localStorage.uP; //userPicture
 			const indx = imgUrl.lastIndexOf("=") + 1;
+			const ind2 = imgUrl.lastIndexOf("googl");
 			const newImgUrl =
-				indx !== -1 ? imgUrl.substring(0, indx) + "s300-c" : imgUrl;
-			if (/* srcImg == "fs" */ indx == -1) {
+				indx !== -1 && ind2 !== -1
+					? imgUrl.substring(0, indx) + "s300-c"
+					: imgUrl;
+			if (/* srcImg == "fs" */ indx == -1 && ind2 !== -1) {
 				const imgBase64 = await storgImgBase64(idf);
-				if (!imgBase64) {await gogleImg(newImgUrl)};
-			} else {await gogleImg(newImgUrl)};
+				if (!imgBase64) {
+					await gogleImg(newImgUrl);
+				}
+			} else {
+				await gogleImg(newImgUrl);
+			}
 		}
 		localStorage.nmberPrmpt = 0;
 		//window.location.href = drction;
