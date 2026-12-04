@@ -106,7 +106,7 @@ function setUpdtData(storUp, rfrnce, user) {
 
 
  */
-async function gtShrtUid(fullUid) {
+/* async function gtShrtUid(fullUid) {
 	try {
 		const { query, orderByKey, startAt, endAt } = await import(
 			"https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js"
@@ -137,9 +137,43 @@ async function gtShrtUid(fullUid) {
 		return bmk ? { user: ref(db, "users/" + bmk), vlu, sid: bmk } : false;
 	} catch (error) {
 		console.log("err : " + error);
-		return  false;
+		return false;
+	}
+} */
+
+async function gtShrtUid(fullUid) {
+	try {
+		// ضع هنا الأطوال المحتملة للمعرف المختصر مرتبة من الأطول إلى الأقصر
+		const lengths = [5, 7, 10];
+
+		const promises = lengths.map(len => {
+			const shortId = fullUid.substring(0, len);
+			return get(ref(db, "users/" + shortId)).then(snap => ({
+				sid: shortId,
+				snap,
+			}));
+		});
+
+		const results = await Promise.all(promises);
+		let rsltFnl = false;
+		for (const res of results) {
+			if (res.snap.exists()) {
+				rsltFnl = {
+					user: ref(db, "users/" + res.sid),
+					vlu: res.snap.val(),
+					sid: res.sid,
+				};
+			}else{
+				break
+			}
+		}
+		return rsltFnl;
+	} catch (error) {
+		console.log("err : " + error);
+		return false;
 	}
 }
+
 export {
 	getAuth,
 	signInWithPopup,
