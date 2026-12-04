@@ -2,8 +2,8 @@ const cacheName = 'pwa-cache-v1.0.46';
 const filesToCache = [
   '/',
   '/index.html',
-  '/signin/index.html',
-  '/signin/jsCode.min.js',
+  /* '/signin/index.html',
+  '/signin/jsCode.min.js', */
   '/offline.html',
 ];
 
