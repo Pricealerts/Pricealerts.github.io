@@ -111,16 +111,18 @@ async function updateUserData(user, isNewUser) {
 	try {
 		const uid = user.uid;
 		let idf = uid.slice(0, 5); // id finale
-		console.log('isNewUser is :');
+		console.log("isNewUser is :");
 		console.log(isNewUser);
 		const userRef = await gtShrtUid(uid);
 		if (isNewUser) {
-			const lngth = userRef ? userRef.sid.length + 1 : 5;
-			idf = userRef ? uid.slice(0, lngth) : idf;
+			if (userRef) {
+				const lngth = userRef.sid.length + 1 || 5;
+				idf = uid.slice(0, lngth) || idf;
+			}
 			const userRef2 = ref(db, "users/" + idf);
 			await setData(userRef2.user, user);
 		} else {
-			idf = userRef.sid;
+			if (userRef) idf = userRef.sid;
 			const usrVl = userRef.vlu || null;
 			for (const [key, value] of Object.entries(usrVl)) {
 				const formattedValue =
