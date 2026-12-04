@@ -12,9 +12,10 @@ import {
 	getDownloadURL,
 } from "https://pricealerts.github.io/frbsJs/firebaseCode.js";
 // const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzAoBdBnx3by3AwPW2H1zZQtGEVNiYux1DlVAj47Zz6hrTqORan378zeyDycwLXXZLJTA/exec"; // رابط apps script
-let userBr;
+let userBr,UserImage;
 const shrtUid = localStorage.uid;
 const oldUsrNm = localStorage.userName;
+
 onAuthStateChanged(auth, async user => {
 	if (user) {
 		userBr = user;
@@ -117,7 +118,7 @@ gebi("formSave").addEventListener("submit", async e => {
 		// تحديث Firebase Auth
 		await updateProfile(userBr, { photoURL });
 		console.log("تم تغيير الصورة بنجاح ✅");
-		bodySet.userPicture = "frbsStrg";
+		bodySet.uP = "fs";
 		localStorage.base64Pctr = file; //  base64
 	}
 	for (const key in bodySet) {
@@ -127,7 +128,7 @@ gebi("formSave").addEventListener("submit", async e => {
 	}
 
 	try {
-		bodySet.userPicturec = "";
+		//bodySet.uP = "";
 		const resUpdate = await updateUserData(bodySet);
 		if (resUpdate) {
 			gebi("rspns").innerText = "تم الحفظ بنجاح ✅";

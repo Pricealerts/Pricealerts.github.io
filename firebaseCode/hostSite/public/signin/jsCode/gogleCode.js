@@ -108,17 +108,6 @@ async function ftch(bdy) {
 	return rslt;
 }
 
-
-
-
-
-
-
-
-
-
-
-
 let iLoup = 0;
 async function updateUserData(user, isNewUser) {
 	iLoup++;
@@ -127,10 +116,9 @@ async function updateUserData(user, isNewUser) {
 		let idf = uid.slice(0, 5); // id finale
 		const userRef = await gtShrtUid(uid);
 		console.log(isNewUser);
-		
+
 		if (isNewUser) {
-			console.log('rah jdid');
-			
+			console.log("rah jdid");
 			const lngth = userRef ? userRef.sid.length + 1 : 5;
 			idf = userRef ? uid.slice(0, lngth) : idf;
 			const userRef2 = ref(db, "users/" + idf);
@@ -162,13 +150,13 @@ async function updateUserData(user, isNewUser) {
 			localStorage.setItem("base64Pctr", imgUrl);
 		else {
 			//console.log("img url is : " + imgUrl);
-			let srcImg = localStorage.userPicture;
-			const index = imgUrl.lastIndexOf("=") + 1;
+			let srcImg = localStorage.uP; //userPicture
+			const indx = imgUrl.lastIndexOf("=") + 1;
 			const newImgUrl =
-				index !== -1 ? imgUrl.substring(0, index) + "s300-c" : imgUrl;
-			if (srcImg == "frbsStrg") {
+				indx !== -1 ? imgUrl.substring(0, indx) + "s300-c" : imgUrl;
+			if (/* srcImg == "fs" */ indx == -1) {
 				const imgBase64 = await storgImgBase64(idf);
-				localStorage.setItem("base64Pctr", imgBase64);
+				if (!imgBase64) await gogleImg(newImgUrl);
 			} else await gogleImg(newImgUrl);
 		}
 		localStorage.nmberPrmpt = 0;
@@ -180,7 +168,7 @@ async function updateUserData(user, isNewUser) {
 
 async function setData(userRef, user) {
 	const infoUser = {
-		userPicture: "nStrg",
+		up: "nS", //userPicture
 		c1: "",
 		c2: "",
 		c3: "",
@@ -221,6 +209,7 @@ async function gogleImg(source) {
 			img.onerror = function () {
 				// أعد خطأ إذا فشل التحميل
 				reject("فشل تحميل الصورة");
+				source = "https://pricealerts.web.app/imgs/web/icon-512-maskable.png";
 			};
 
 			img.src = source; // ابدأ تحميل الصورة
@@ -246,15 +235,24 @@ async function storgImgBase64(userId) {
 		const blob = await response.blob();
 
 		// تحويل Blob إلى Base64
-		return await new Promise((resolve, reject) => {
+		const imgBase64= await new Promise((resolve, reject) => {
 			const reader = new FileReader();
 			reader.onloadend = () => resolve(reader.result); // النتيجة ستكون: "data:image/png;base64,..."
 			reader.onerror = reject;
 			reader.readAsDataURL(blob);
 		});
+		localStorage.setItem("base64Pctr", imgBase64);
+		return true
 	} catch (error) {
-		console.error("خطأ في جلب الصورة:", error);
-		return null;
+		// التحقق من أن الخطأ سببه عدم وجود الملف تحديداً
+		if (error.code === "storage/object-not-found") {
+			console.log("الملف غير موجود في التخزين.");
+			return false;
+		} else {
+			// أخطاء أخرى مثل عدم وجود صلاحيات (storage/unauthorized) أو انقطاع الإنترنت
+			console.error("حدث خطأ غير متوقع:", error);
+			return false;
+		}
 	}
 }
 
