@@ -114,9 +114,6 @@ async function updateUserData(user, isNewUser) {
 		console.log('isNewUser is :');
 		console.log(isNewUser);
 		const userRef = await gtShrtUid(uid);
-
-		
-
 		if (isNewUser) {
 			const lngth = userRef ? userRef.sid.length + 1 : 5;
 			idf = userRef ? uid.slice(0, lngth) : idf;

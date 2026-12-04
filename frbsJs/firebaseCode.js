@@ -134,7 +134,7 @@ async function gtShrtUid(fullUid) {
 				}
 			});
 		}
-		return bmk ? { user: ref(db, "users/" + bmk), vlu, sid: bmk } : null;
+		return bmk ? { user: ref(db, "users/" + bmk), vlu, sid: bmk } : false;
 	} catch (error) {
 		console.log("err : " + error);
 	}
