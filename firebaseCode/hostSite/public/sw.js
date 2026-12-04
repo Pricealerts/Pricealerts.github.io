@@ -1,4 +1,4 @@
-const cacheName = 'pwa-cache-v1.0.47';
+const cacheName = 'pwa-cache-v1.0.48';
 const filesToCache = [
   '/',
   '/index.html',
