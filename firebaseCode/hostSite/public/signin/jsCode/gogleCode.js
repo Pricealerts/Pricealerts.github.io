@@ -1,8 +1,8 @@
 import {
 	//signOut,
 	auth,
-	getAuth,
-	updateProfile,
+	/* getAuth,
+	updateProfile, */
 	onAuthStateChanged,
 	signInWithCredential,
 	GoogleAuthProvider,
@@ -28,7 +28,6 @@ import {
 // هذه الدالة ستعمل سواء ضغط المستخدم على الزر أو على النافذة المنبثقة
 window.handleCredentialResponse = response => {
 	console.log("تم استلام التوكن...");
-
 	// تحويل التوكن لبيانات يفهمها Firebase
 	const credential = GoogleAuthProvider.credential(response.credential);
 
@@ -39,7 +38,7 @@ window.handleCredentialResponse = response => {
 			console.log("تم تسجيل الدخول بنجاح:", user);
 			// 1. استخراج المعلومات الإضافية لمعرفة هل هو مستخدم جديد أم قديم
 			const additionalInfo = getAdditionalUserInfo(result);
-			const isNewUser = additionalInfo?.isNewUser;
+			const isNewUser = additionalInfo.isNewUser;
 
 			if (isNewUser) {
 				console.log("مستخدم جديد يسجل لأول مرة:", user);
@@ -118,14 +117,13 @@ async function updateUserData(user, isNewUser) {
 		console.log(isNewUser);
 
 		if (isNewUser) {
-			console.log("rah jdid");
 			const lngth = userRef ? userRef.sid.length + 1 : 5;
 			idf = userRef ? uid.slice(0, lngth) : idf;
 			const userRef2 = ref(db, "users/" + idf);
 			await setData(userRef2.user, user);
 		} else {
-			idf = userRef?.sid;
-			const usrVl = userRef?.vlu || null;
+			idf = userRef.sid;
+			const usrVl = userRef.vlu || null;
 			for (const [key, value] of Object.entries(usrVl)) {
 				const formattedValue =
 					typeof value === "object" && value !== null
@@ -133,8 +131,8 @@ async function updateUserData(user, isNewUser) {
 						: value;
 				localStorage.setItem(key, formattedValue);
 			}
-			if (usrVl?.cbn) {
-				const bdy = { action: "ctCbn", smbl: { cbn: usrVl?.cbn } };
+			if (usrVl.cbn) {
+				const bdy = { action: "ctCbn", smbl: { cbn: usrVl.cbn } };
 				const cobnDt = await ftch(bdy);
 				if (cobnDt.statusMsge) {
 					localStorage.cmpt = cobnDt.valu.c;
@@ -156,8 +154,8 @@ async function updateUserData(user, isNewUser) {
 				indx !== -1 ? imgUrl.substring(0, indx) + "s300-c" : imgUrl;
 			if (/* srcImg == "fs" */ indx == -1) {
 				const imgBase64 = await storgImgBase64(idf);
-				if (!imgBase64) await gogleImg(newImgUrl);
-			} else await gogleImg(newImgUrl);
+				if (!imgBase64) {await gogleImg(newImgUrl)};
+			} else {await gogleImg(newImgUrl)};
 		}
 		localStorage.nmberPrmpt = 0;
 		//window.location.href = drction;
@@ -235,14 +233,14 @@ async function storgImgBase64(userId) {
 		const blob = await response.blob();
 
 		// تحويل Blob إلى Base64
-		const imgBase64= await new Promise((resolve, reject) => {
+		const imgBase64 = await new Promise((resolve, reject) => {
 			const reader = new FileReader();
 			reader.onloadend = () => resolve(reader.result); // النتيجة ستكون: "data:image/png;base64,..."
 			reader.onerror = reject;
 			reader.readAsDataURL(blob);
 		});
 		localStorage.setItem("base64Pctr", imgBase64);
-		return true
+		return true;
 	} catch (error) {
 		// التحقق من أن الخطأ سببه عدم وجود الملف تحديداً
 		if (error.code === "storage/object-not-found") {
@@ -256,7 +254,7 @@ async function storgImgBase64(userId) {
 	}
 }
 
-console.log("hadi jdida 38");
+console.log("hadi jdida 39");
 
 //export { auth };
 

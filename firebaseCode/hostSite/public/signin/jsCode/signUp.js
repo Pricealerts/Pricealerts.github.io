@@ -17,13 +17,13 @@ for (let i = 0; i < lstLoclSrorge.length; i++) {
 } */
 
 const drction = "../accont";
-gebi("frmSgnUp").addEventListener("submit", async (e) => {
+gebi("frmSgnUp").addEventListener("submit", async e => {
 	e.preventDefault();
 	const acont = document.querySelectorAll("#frmSgnUp input");
 	userName = acont[0].value;
 	userEmail = acont[1].value;
 	userPassword = acont[2].value;
-if (!userName || !userEmail || !userPassword) {
+	if (!userName || !userEmail || !userPassword) {
 		gebi("errmsgsgnUp").innerText = "جميع الحقول مطلوبة";
 		gebi("errmsgsgnUp").style.color = "red";
 		return false;
@@ -68,7 +68,7 @@ if (!userName || !userEmail || !userPassword) {
 });
 
 ///////////// conferm code
-gebi("msgCnfrm").addEventListener("submit", async (e) => {
+gebi("msgCnfrm").addEventListener("submit", async e => {
 	e.preventDefault();
 	await adedUser();
 });
@@ -93,15 +93,13 @@ async function adedUser() {
 
 	const rspns = await ftchFirebase(bodyUp);
 	if (rspns.status == "success") {
-		await sgnIn("errmsgCnfrm",true);
-
+		await sgnIn("errmsgCnfrm", true);
 	} else if (rspns.status == "overNmber") {
 		gebi("errmsgCnfrm").innerText =
 			"عدد المحاولات أكثر من اللازم أعد المحاولة بعد ساعة";
 		gebi("errmsgCnfrm").style.color = "red";
-	}else if (rspns.status == "notExist") {
-		gebi("errmsgCnfrm").innerText =
-			" رمز التحقق خاطئ أعد المحاولة";
+	} else if (rspns.status == "notExist") {
+		gebi("errmsgCnfrm").innerText = " رمز التحقق خاطئ أعد المحاولة";
 		gebi("errmsgCnfrm").style.color = "red";
 	}
 }
