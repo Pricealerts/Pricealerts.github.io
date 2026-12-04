@@ -107,33 +107,37 @@ function setUpdtData(storUp, rfrnce, user) {
 
  */
 async function gtShrtUid(fullUid) {
-	const { query, orderByKey, startAt, endAt } = await import(
-		"https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js"
-	);
-	// نأخذ أول حرفين لتضييق نطاق البحث في قاعدة البيانات وتوفير البيانات
-	const prefix = fullUid.substring(0, 5);
-	const usersQuery = query(
-		ref(db, "users"),
-		orderByKey(),
-		startAt(prefix),
-		endAt(prefix + "\uf8ff"),
-	);
-	const snapshot = await get(usersQuery);
-	let bmk = null; //bestMatchKey
-	let vlu = null; //bestMatchData
-	if (snapshot.exists()) {
-		snapshot.forEach(child => {
-			const dbKey = child.key;
-			// التأكد أن الـ uid الكامل يبدأ بالمفتاح المختصر، وأنه أطول من أي تطابق سابق
-			if (fullUid.startsWith(dbKey)) {
-				if (!bmk || dbKey.length > bmk.length) {
-					bmk = dbKey;
-					vlu = child.val(); // 👈 البيانات أصبحت جاهزة هنا فوراً!
+	try {
+		const { query, orderByKey, startAt, endAt } = await import(
+			"https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js"
+		);
+		// نأخذ أول حرفين لتضييق نطاق البحث في قاعدة البيانات وتوفير البيانات
+		const prefix = fullUid.substring(0, 5);
+		const usersQuery = query(
+			ref(db, "users"),
+			orderByKey(),
+			startAt(prefix),
+			endAt(prefix + "\uf8ff"),
+		);
+		const snapshot = await get(usersQuery);
+		let bmk = null; //bestMatchKey
+		let vlu = null; //bestMatchData
+		if (snapshot.exists()) {
+			snapshot.forEach(child => {
+				const dbKey = child.key;
+				// التأكد أن الـ uid الكامل يبدأ بالمفتاح المختصر، وأنه أطول من أي تطابق سابق
+				if (fullUid.startsWith(dbKey)) {
+					if (!bmk || dbKey.length > bmk.length) {
+						bmk = dbKey;
+						vlu = child.val(); // 👈 البيانات أصبحت جاهزة هنا فوراً!
+					}
 				}
-			}
-		});
+			});
+		}
+		return bmk ? { user: ref(db, "users/" + bmk), vlu, sid: bmk } : null;
+	} catch (error) {
+		console.log("err : " + error);
 	}
-	return bmk ? { user: ref(db, "users/" + bmk), vlu, sid: bmk } : null;
 }
 export {
 	getAuth,

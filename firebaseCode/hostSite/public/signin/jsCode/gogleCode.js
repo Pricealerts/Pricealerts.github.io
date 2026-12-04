@@ -39,7 +39,6 @@ window.handleCredentialResponse = response => {
 			// 1. استخراج المعلومات الإضافية لمعرفة هل هو مستخدم جديد أم قديم
 			const additionalInfo = getAdditionalUserInfo(result);
 			const isNewUser = additionalInfo.isNewUser;
-
 			if (isNewUser) {
 				console.log("مستخدم جديد يسجل لأول مرة:", user);
 				// يمكنك تمرير true للدالة أو إنشاء حساب جديد في قاعدة البيانات
@@ -48,7 +47,6 @@ window.handleCredentialResponse = response => {
 				// تحديث بيانات المستخدم في قاعدة البيانات
 				await updateUserData(user, false);
 			}
-
 			// إخفاء الزر بعد النجاح (اختياري)
 			document.getElementById("buttonSignUp").style.display = "none";
 		})
@@ -113,10 +111,11 @@ async function updateUserData(user, isNewUser) {
 	try {
 		const uid = user.uid;
 		let idf = uid.slice(0, 5); // id finale
-		const userRef = await gtShrtUid(uid);
-
 		console.log('isNewUser is :');
 		console.log(isNewUser);
+		const userRef = await gtShrtUid(uid);
+
+		
 
 		if (isNewUser) {
 			const lngth = userRef ? userRef.sid.length + 1 : 5;
