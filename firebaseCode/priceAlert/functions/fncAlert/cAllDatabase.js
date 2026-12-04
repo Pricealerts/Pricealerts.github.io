@@ -48,8 +48,9 @@ async function cAllDatabase(data) {
 			rspns = false;
 		} else if (action === "gtApiKy") {
 			rspns = rndmKey();
-			//rspns = process.env[`API_KEY${Math.floor(Math.random() * 6)}`];
-			//rspns = process.env.API_KEY0;
+		} else if (action === "chngdyli") {
+			//nta3 paymnt
+			rspns = await chngdyli(data);
 		} else {
 			rspns = { stat: false, message: "Action not recognized" };
 		}
@@ -104,11 +105,6 @@ async function setAlerte(data) {
 	try {
 		if (data.isAlrd) {
 			const message = msgPrc(alrtAdd);
-			/* `🔔 تنبيه سعر ${EXCHANGES_CONFIG[alrtAdd.e].name}!<b>${
-				alrtAdd.s
-			}</b> بلغت <b>${data.prc}</b> (الشرط: السعر ${
-				alrtAdd.c === "l" ? "أقل من أو يساوي" : "أعلى من أو يساوي"
-			} ${alrtAdd.t})` */
 			const rspns = await sendTelegramMessage(data.tId, message);
 			if (!rspns.success) return { status: "notSuccess" };
 			rspns.status = "success";
@@ -197,15 +193,33 @@ async function cntctUser(data) {
 
 		gtChIdExixst = getChId.val();
 		let { c, p } = gtChIdExixst;
-		const dfrns = new Date().getTime() - p;
-		if (c <= 5 || dfrns < 2678400000 /*31dy*/) {
-			if (dfrns > 2678400000) {
-				c++;
-				gtChIdExixst = { c, p };
-				await callDb.set(gtChIdExixst);
-			}
+		if (c <= 5 /*31dy*/) {
+			c++;
+			gtChIdExixst = { c, p };
+			await callDb.set(gtChIdExixst);
 			rspns.okRspns = true;
-		} else if (c > 5 && dfrns > 2678400000) {
+		} else if (c > 5 && data.uid) {
+			// uid rah mli7
+			const calDbEml = db.ref(`users/${data.uid}`);
+			const gtEml = await calDbEml.get();
+			let dayfinal;
+			if (!gtEml.exists()) {
+				rspns.status = "notPayd";
+				rspns.okRspns = false;
+			} else {
+				const val = gtEml.val();
+				dayfinal = val.dyFnl;
+			}
+			if (dayfinal) {
+				const toDy = Math.floor(Date.now() / 86400000); //n7sbo lyam
+				if (toDy > dayfinal) {
+					rspns.status = "notPaid";
+					rspns.okRspns = false;
+				} else {
+					rspns.okRspns = true;
+				}
+			}
+		} else if (!data.uid) {
 			rspns.status = "notPaid";
 			rspns.okRspns = false;
 		} else {
@@ -228,6 +242,20 @@ async function paydClion(data) {
 	p = new Date().getTime();
 	gtChIdExixst = { c, p };
 	await callDb.set(gtChIdExixst);
-	return {okRspns:true};
+	return { okRspns: true };
 }
+async function chngdyli(data) {
+	const callDb = db.ref(`users/${id}`);
+	const user = await callDb.get();
+	if (!user.exists()) return { okRspns: false };
+	let userVal = user.val();
+	const mScnds = Date.now();
+	const toDy = Math.floor(mScnds / 86400000);
+	userVal.dyFnl = toDy + data.dyAdd;
+	const cobone = userVal?.cbn || mScnds.toString(16).toUpperCase().slice(1);
+	userVal.cbn = cobone; //cobone
+	await callDb.set(userVal);
+	return { okRspns: true, cobone };
+}
+
 export { cAllDatabase };

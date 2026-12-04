@@ -45,19 +45,15 @@ gebi("drop-area").addEventListener("click", e => {
 
 gebi("input-file").addEventListener("change", async e => {
 	file = e.target.files[0];
-	if (!file) {
-		return;
-	}
-
+	if (!file) return;
 	//vrfInpt(gebi("input-file"));
 	const reader = new FileReader();
 	/* reader.onload = () => {
 			image.src = reader.result;
-		}; */
-
+		};
+	*/
 	gebi("cntnr").style.display = "block";
 	gebi("divplac").classList.add("opPlc");
-
 	reader.onload = function (e) {
 		image.src = e.target.result; // تعيين الصورة إلى العنصر img
 		// عند تحميل الصورة، نحصل على أبعادها
@@ -191,7 +187,7 @@ function crop() {
 		0,
 		0,
 		OUTPUT_SIZE,
-		OUTPUT_SIZE
+		OUTPUT_SIZE,
 	);
 
 	ctx.restore();
@@ -229,7 +225,7 @@ function crop() {
 						console.log(
 							"الحجم النهائي:",
 							Math.round(bestBlob.size / 1024),
-							"KB"
+							"KB",
 						);
 					}
 					return;
@@ -249,14 +245,14 @@ function crop() {
 						compress();
 					},
 					"image/jpeg",
-					q
+					q,
 				);
 			}
 
 			compress();
 		},
 		"image/jpeg",
-		MAX_QUALITY
+		MAX_QUALITY,
 	);
 
 	function finchRslt(bestBlob) {

@@ -55,7 +55,7 @@
 			rel="stylesheet"
 			href="https://pricealerts.github.io/style/navbar.css"
 		/>
-		<link rel="stylesheet" href="./style.css" />
+		<link rel="stylesheet" href="./style.min.css" />
 	</head>
 	<body>
 		<div id="cntnr" class="container pirantCntynr">
@@ -63,48 +63,122 @@
 
 			<h2 style="border: none">الدفع الالكترونـــي</h2>
 
-		
-
 			حاليا لايمكن التسديد بالطريقة العادية لذلك يمكنك التسديد عن طريق
-			<span style="color: #007bff">blockchain </span>
-			ثم أرسل لنا <span>transaction ID</span> للتحويلة .<br />
+			<a
+				href=""
+				onclick="window.open('https://www.binance.com/ar/academy/glossary/blockchain','_blank')"
+				rel="noopener noreferrer"
+				style="color: #007bff"
+				>blockchain
+			</a>
+			ثم أرسل لنا
+			<a
+				href=""
+				onclick="window.open('https://www.binance.com/ar/academy/glossary/transaction-id','_blank')"
+				rel="noopener noreferrer"
+				>transaction ID (TXID / TxHash)</a
+			>
+			للتحويلة .<br />
 
-			<div class="container" style="border: 1px solid #ccc; color: #333">
-				العنوان : 0xED54425611A1262d6d594CeCdb6dE883eF6F9952
-				<button class="btnCpy" onclick="cpAdr()">
-					نسخ
-					<div id="isCpd" class="isCopd">تم النسخ بنجاح</div></button
-				><br />
-				الشبكة : BNB Smart Chain (BEP20) <br /><br />
+			<div
+				id="cntnr"
+				class="container"
+				style="border: 1px solid #ccc; color: #333"
+			>
+				<button id="gtOfCmpt">سحب من الرصيد</button>
+				العنوان :
+				<div class="dachidDv">
+					<span id="WalletAdrs"
+						>0xED54425611A1262d6d594CeCdb6dE883eF6F9952</span
+					>
+					<button class="btnCpy" onclick="copyAddress('WalletAdrs','isCpd')">
+						نسخ
+						<div id="isCpd" class="isCopd">تم النسخ بنجاح</div>
+					</button>
+				</div>
+				<div class="dachidDv">الشبكة : BNB Smart Chain (BEP20)</div>
+				<br />
+				كوبون الخصم : <br />
+				<input
+					id="inptCod"
+					type="text"
+					placeholder="أكتب الكوبون"
+					style="width: 50%; margin-bottom: 0"
+				/>
+				<button onclick="cnfrmCode()">تأكيد</button>
+				<p id="cbnRspns"></p>
+				<br />
 				إختر نوع الإشتراك : <br />
 				<div id="choseAbonm" class="radio-group">
 					<label class="radio-card">
-						<input type="radio" name="option" value="monthly 1.9$" checked />
-						<span class="box-content"> الإشتراك الشهري 1.9$</span>
+						<input type="radio" name="option" value="2.5" checked />
+						<span class="box-content">
+							الإشتراك الشهري $ <span id="cM">2.5</span>
+							<p>اشترك واحصل على كوبون تربح من خلاله %10 من كل اشتراك</p>
+						</span>
 					</label>
 
 					<label class="radio-card">
-						<input type="radio" name="option" value="annual 19$" />
-						<span class="box-content"> الإشتراك السنوي 19$</span>
+						<input type="radio" name="option" value="25" />
+						<span class="box-content">
+							الإشتراك السنوي $ <span id="cY">25</span>
+							<p>اشترك واحصل على كوبون تربح من خلاله %20 من كل اشتراك</p>
+						</span>
 					</label>
 				</div>
-				<br />
-				transaction ID :
-				<input id="idTrnsctn" type="text" placeholder="ضع ID  التحويل هنا" />
-				<button id="sndMsg" class="sendBtn">إرسال</button>
-				<p id="respns"></p>
-			</div>
 
-			<input
-				id="adrs"
-				style="display: none"
-				value="0xED54425611A1262d6d594CeCdb6dE883eF6F9952"
-			/>
+				<br />
+				معرف المعاملة (TXID / TxHash) :
+				<input
+					id="idTrnsctn"
+					type="text"
+					placeholder="ضع (TXID / TxHash)  التحويل هنا"
+				/>
+				<button id="sndMsg" class="sendBtn">إرسال</button>
+				<p id="respns" style="text-align: center; color: #f30909"></p>
+				<br />
+				<a
+					href="http://t.me/Customer_Service_dd_bot"
+					style="text-decoration: none"
+				>
+					إذا لم يكن بإمكانك الدفع بهذه الطريقة يمكنك الإتصال بنا,
+					<span style="text-decoration: underline">إظغط هنا </span>
+				</a>
+			</div>
 		</div>
-		<!-- استدعاء ملف الجافاسكريبت كـ Module لدعم Firebase الحديث -->
+		<div id="isPyd" class="overlay n">
+			<div class="card">
+				<!-- أيقونة علامة الصح -->
+				<div class="icon-circle">
+					<svg
+						fill="none"
+						stroke="currentColor"
+						viewBox="0 0 24 24"
+						xmlns="http://w3.org"
+					>
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							d="M5 13l4 4L19 7"
+						></path>
+					</svg>
+				</div>
+
+				<h2>تهانينا! 🎉</h2>
+				<p>تم الاشتراك بنجاح. يسعدنا انضمامك إلينا ونتمنى لك تجربة رائعة.</p>
+				<p>
+					كود الخصم الخاص بك هو
+					<span id="cbnAfch" onclick="copyAddress('cbnAfch','cpCbn')"> a </span>
+				</p>
+				<p id="cpCbn" class="dd">تم النسخ بنجاح</p>
+				<button class="btn" onclick="window.location.href='./'">
+					العودة للرئيسية
+				</button>
+			</div>
+		</div>
+		<!-- استدعاء ملف الجافاسكريبت كـ Module لدعم Firebase الحديث 🎉-->
 		<script src="https://pricealerts.github.io/js/navbar.js"></script>
-		
-		<script type="module" src="./js/send.js"></script>
-		<script src="./js/js.js"></script>
+
+		<script src="./js/cnfrm.js"></script>
 	</body>
 </html>

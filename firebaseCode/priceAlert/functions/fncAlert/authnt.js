@@ -24,36 +24,15 @@ async function sgnUp(userEmail, userPassword, userName, db) {
 				email: userEmail,
 				password: userPassword,
 				displayName: userName,
-				photoURL : "https://pricealerts.web.app/imgs/web/icon-512-maskable.png",
+				photoURL: "https://pricealerts.web.app/imgs/web/icon-512-maskable.png",
 			})
-			.then(async user => {
-				const infoUser = {
-					userEmail: user.email,
-					userName: user.displayName,
-					userPicture: "./imgs/web/icon-512-maskable.png",
-					chtId1: "",
-					chtId2: "",
-					chtId3: "",
-					paid: false,
-				};
-				const rspnsDb =await db
-					.ref(`users/${user.uid}`)
-					.set(infoUser)
-					.then(() => {
-						return {
-							status: true,
-						};
-					})
-					.catch(error => {
-						throw error;
-					});
-				return rspnsDb;
+			.then(() => {
+				return { status: true };
 			})
 			.catch(error => {
 				throw error;
 			});
-			
-			return rspns;
+		return rspns;
 	} catch (error) {
 		return {
 			status: false,
@@ -65,11 +44,9 @@ async function sgnUp(userEmail, userPassword, userName, db) {
 async function gtEmail(email) {
 	try {
 		const userRecord = await getAuth().getUserByEmail(email);
-
 		return {
 			success: true,
 			exists: true,
-			uid: userRecord.uid,
 			email: userRecord.email,
 			displayName: userRecord.displayName,
 		};
@@ -80,7 +57,6 @@ async function gtEmail(email) {
 				exists: false,
 			};
 		}
-
 		console.error("Error fetching email:", error);
 		return {
 			success: false,
@@ -89,11 +65,28 @@ async function gtEmail(email) {
 	}
 }
 
-
-
-
-
-
-
-
 export { chngePswrd, sgnUp, gtEmail };
+
+/* 
+const string2 = "مرحباً بك في عالم البرمجة";
+const string1 = "مرحباً بك";
+const isMatch = string2.startsWith(string1);
+rules l9dim
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+      "alerts": {
+          ".read": true, // السماح بقراءة البيانات في مسار /public_data
+          ".write": false
+        }
+    }
+}
+
+*/

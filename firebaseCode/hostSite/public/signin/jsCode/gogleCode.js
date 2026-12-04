@@ -1,21 +1,25 @@
 import {
-	signOut,
+	//signOut,
 	auth,
+	getAuth,
+	updateProfile,
 	onAuthStateChanged,
 	signInWithCredential,
 	GoogleAuthProvider,
-	signInWithEmailAndPassword, // rah f signin
+	getAdditionalUserInfo,
+	//signInWithEmailAndPassword, // rah f signin
 	/* jiht db */
 	db,
 	ref,
 	update,
 	set,
-	get,
+	gtShrtUid,
 	/* jiht storag */
 	getDownloadURL,
 	storageRef,
 	storage,
 } from "https://pricealerts.github.io/frbsJs/firebaseCode.js";
+
 // إعداد Firebase
 // إعدادات Firebase الخاصة بك
 
@@ -32,11 +36,20 @@ window.handleCredentialResponse = response => {
 		.then(async result => {
 			// يمكنك هنا الحصول على بيانات المستخدم (مثل الاسم والبريد الإلكتروني)
 			let user = result.user;
-
 			console.log("تم تسجيل الدخول بنجاح:", user);
+			// 1. استخراج المعلومات الإضافية لمعرفة هل هو مستخدم جديد أم قديم
+			const additionalInfo = getAdditionalUserInfo(result);
+			const isNewUser = additionalInfo?.isNewUser;
 
-			// تحديث بيانات المستخدم في قاعدة البيانات
-			await updateUserData(user, false);
+			if (isNewUser) {
+				console.log("مستخدم جديد يسجل لأول مرة:", user);
+				// يمكنك تمرير true للدالة أو إنشاء حساب جديد في قاعدة البيانات
+				await updateUserData(user, true);
+			} else {
+				// تحديث بيانات المستخدم في قاعدة البيانات
+				await updateUserData(user, false);
+			}
+
 			// إخفاء الزر بعد النجاح (اختياري)
 			document.getElementById("buttonSignUp").style.display = "none";
 		})
@@ -75,90 +88,105 @@ window.onload = function () {
 	google.accounts.id.prompt(notification => {
 		if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
 			console.log(
-				"النافذة لم تظهر (ربما بسبب إغلاقها سابقاً أو إعدادات المتصفح)"
+				"النافذة لم تظهر (ربما بسبب إغلاقها سابقاً أو إعدادات المتصفح)",
 			);
 		}
 	});
 };
-
+//const uid = user.uid;
+//const userRef2 = await getUserRefByShortUid( user.uid);
+//const userRef = ref(db, "users/" + uid);
 // تحديث بيانات المستخدم في Firebase DB
+async function ftch(bdy) {
+	const url = "https://rqststocks-wgqzo7cltq-ew.a.run.app";
+	const response = await fetch(url, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(bdy),
+	});
+	const rslt = await response.json();
+	return rslt;
+}
+
+
+
+
+
+
+
+
+
+
+
+
 let iLoup = 0;
-async function updateUserData(user, isExist = true) {
+async function updateUserData(user, isNewUser) {
 	iLoup++;
 	try {
-		const userRef = ref(db, "users/" + user.uid);
-		await get(userRef).then(async snapshot => {
-			const snp = snapshot.exists();
-			if (snp) {
-				const { lastLogin, paid, status, ...restUsr } = snapshot.val();
-				for (const key in restUsr) {
-					localStorage[key] = restUsr[key];
-				}
-				await update(userRef, {
-					lastLogin: new Date().toISOString(),
-					status: "online",
-				}).then(() => {
-					console.log("تم التسجيل وتعديل البيانات ✔️");
-				});
-			} else {
-				if (isExist) {
-					setTimeout(async () => {
-						if (iLoup < 3) {
-							await updateUserData(user);
-							console.log("rah ydor : " + iLoup);
-						} else {
-							alert("حدث خطأ أعد المحاولة ✔️");
-						}
-					}, 2000);
-				} else {
-					await setData(userRef, user);
+		const uid = user.uid;
+		let idf = uid.slice(0, 5); // id finale
+		const userRef = await gtShrtUid(uid);
+		if (isNewUser) {
+			const lngth = userRef ? userRef.sid.length + 1 : 5;
+			idf = userRef ? uid.slice(0, lngth) : idf;
+			const userRef2 = ref(db, "users/" + idf);
+			await setData(userRef2.user, user);
+		} else {
+			idf = userRef?.sid;
+			const usrVl = userRef?.vlu || null;
+			for (const [key, value] of Object.entries(usrVl)) {
+				const formattedValue =
+					typeof value === "object" && value !== null
+						? JSON.stringify(value)
+						: value;
+				localStorage.setItem(key, formattedValue);
+			}
+			if (usrVl?.cbn) {
+				const bdy = { action: "ctCbn", smbl: { cbn: usrVl?.cbn } };
+				const cobnDt = await ftch(bdy);
+				if (cobnDt.statusMsge) {
+					localStorage.cmpt = cobnDt.valu.c;
+					localStorage.bnfs = cobnDt.valu.b;
 				}
 			}
-		});
-
+		}
+		localStorage.uesrEmail = user.email;
+		localStorage.userName = user.displayName;
+		localStorage.uid = idf;
 		let imgUrl = user.photoURL;
-		if (
-			imgUrl == "https://pricealerts.web.app/imgs/web/icon-512-maskable.png"
-		) {
+		if (imgUrl == "https://pricealerts.web.app/imgs/web/icon-512-maskable.png")
 			localStorage.setItem("base64Pctr", imgUrl);
-		} else {
-			console.log("img url is : " + imgUrl);
+		else {
+			//console.log("img url is : " + imgUrl);
 			let srcImg = localStorage.userPicture;
 			const index = imgUrl.lastIndexOf("=") + 1;
 			const newImgUrl =
 				index !== -1 ? imgUrl.substring(0, index) + "s300-c" : imgUrl;
-
 			if (srcImg == "frbsStrg") {
-				const imgBase64 = await storgImgBase64(user.uid);
+				const imgBase64 = await storgImgBase64(idf);
 				localStorage.setItem("base64Pctr", imgBase64);
-			} else {
-				await gogleImg(newImgUrl);
-			}
+			} else await gogleImg(newImgUrl);
 		}
-		localStorage.nmberPrmpt = 0
-		window.location.href = drction;
+		localStorage.nmberPrmpt = 0;
+		//window.location.href = drction;
 	} catch (error) {
-		console.log("error updateUserData is : " + error);
+		console.log("error updateUsrData is : " + error);
 	}
 }
 
 async function setData(userRef, user) {
 	const infoUser = {
-		userEmail: user.email,
-		userName: user.displayName,
-		userPicture: "noFrbsStrg",
-		chtId1: "",
-		chtId2: "",
-		chtId3: "",
-		paid: false,
-		lastLogin: new Date().toISOString(),
-		status: "online",
+		userPicture: "nStrg",
+		c1: "",
+		c2: "",
+		c3: "",
+		//lastLogin: new Date().toISOString(),
+		//status: "online",
 	};
 	await set(userRef, infoUser).then(() => {
 		for (const key in infoUser) {
 			localStorage[key] = infoUser[key];
 		}
-		console.log("تم  إنشاء البيانات ✔️");
 	});
 }
 
@@ -171,13 +199,10 @@ onAuthStateChanged(auth, async user => {
 	isPrmrEntr = false;
 });
 
-
-
 async function gogleImg(source) {
 	try {
 		const img = new Image();
 		img.crossOrigin = "anonymous"; // مهم لو الصورة من رابط خارجي
-
 		// استخدم Promise لتحويل event onload إلى عملية غير متزامنة
 		const base64 = await new Promise((resolve, reject) => {
 			img.onload = function () {
@@ -189,9 +214,9 @@ async function gogleImg(source) {
 				const base64Image = canvas.toDataURL("image/png");
 				resolve(base64Image); // أعد النتيجة بعد الرسم
 			};
-
 			img.onerror = function () {
-				reject("فشل تحميل الصورة"); // أعد خطأ إذا فشل التحميل
+				// أعد خطأ إذا فشل التحميل
+				reject("فشل تحميل الصورة");
 			};
 
 			img.src = source; // ابدأ تحميل الصورة
@@ -203,7 +228,6 @@ async function gogleImg(source) {
 		console.error(error); // التعامل مع الأخطاء في حالة فشل تحميل الصورة
 	}
 }
-
 
 async function storgImgBase64(userId) {
 	try {
@@ -230,8 +254,8 @@ async function storgImgBase64(userId) {
 	}
 }
 
-
-
 console.log("hadi jdida 38");
 
 //export { auth };
+
+//import { ref, query, orderByKey, startAt, endAt, get } from "firebase/database";

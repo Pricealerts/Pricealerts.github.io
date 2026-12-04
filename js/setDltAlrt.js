@@ -1,4 +1,5 @@
 gebi("setAlertButton").addEventListener("click", async () => {
+	if(!localStorage.py) return geb("toPymnt").classList.remove("n");
 	const isTelegramAlert = alertTypeTelegramCheckbox.checked;
 	const isBrowserAlert = alertTypeBrowserCheckbox.checked;
 	const prc = currentPriceDisplay.textContent.trim();
@@ -54,6 +55,9 @@ gebi("setAlertButton").addEventListener("click", async () => {
 		newAlrt.e2 = "binance";
 		if (newAlrt.s !== smbl) newAlrt.s2 = smbl;
 	}
+	//usEml
+	if (localStorage.uid) newAlrt.uid = localStorage.uid;
+
 	// التعامل مع تنبيه تيليجرام عبر firebase
 	if (isTelegramAlert) {
 		if (!localStorage.idChat || localStorage.idChat !== telegramChatId) {
@@ -136,7 +140,7 @@ async function manageAlertOnFirebase(action, alertData = null) {
 				alertStatus.textContent = "";
 			}, 4000);
 		}
-		if (action === "dltAlrt" ) return dltNtf(id);
+		if (action === "dltAlrt") return dltNtf(id);
 		//else if (!alertData.nAfch) return false;
 		else if (action === "setAlert" && !alertData.isAlrd) {
 			const alrtAddAry = ["id" + id, alertData];
@@ -149,7 +153,7 @@ async function manageAlertOnFirebase(action, alertData = null) {
 		}
 		return true;
 	} else if (data.status == "notPaid") {
-		geb('toPymnt').classList.remove("n");
+		geb("toPymnt").classList.remove("n");
 		/* alertStatus.textContent =
 			"انتهت صلاحية الإشتراك في النسخة المجانية عليك الإشتراك في النسخة المدفوعة لمواصلة العملية";
 		alertStatus.style.color = "red"; */

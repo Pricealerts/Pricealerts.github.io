@@ -1,0 +1,141 @@
+const cobon = gebi("inptCobon");
+let how = "norml";
+function gebi(pr) {
+	return document.getElementById(pr);
+}
+
+//const gtCbn = () => localStorage.cbn && (gebi("gtOfCmpt").style.display = "block");
+// éida kan localStorage.cbn mwjod ynfd l2amr
+
+let onCmpt = false;
+
+const gtCbn = () => {
+	if (!localStorage.cbn) return false;
+	how = "onBns";
+	gebi("gtOfCmpt").style.display = "block";
+	gebi("gtOfCmpt").addEventListener("click", () => {
+		onCmpt = true;
+		const bnfs = localStorage.bnfs * 0.8 || 2.5;
+		gebi("cntnr").innerHTML = `
+		إختر نوع الإشتراك : <br />
+		<div id="choseAbonm" class="radio-group">
+			<label class="radio-card">
+				<input type="radio" name="option" value="2.5" checked />
+				<span class="box-content">
+					الإشتراك الشهري $ <span id="cM">${2.5 * bnfs}</span>
+					<p>اشترك واحصل على كوبون تربح من خلاله %10 من كل اشتراك</p>
+				</span>
+			</label>
+			<label class="radio-card">
+				<input type="radio" name="option" value="25" />
+				<span class="box-content">
+					الإشتراك السنوي $ <span id="cY">${25 * bnfs}</span>
+					<p>اشترك واحصل على كوبون تربح من خلاله %20 من كل اشتراك</p>
+				</span>
+			</label>
+		</div><br/>
+		<button id="sndMsg" class="sendBtn">إرسال</button>
+		<p id="respns" style="text-align: center; color: #f30909"></p>`;
+	});
+};
+gtCbn;
+const userId = localStorage.uid;
+let emailUser;
+gebi("sndMsg").addEventListener("click", sndMsgs);
+async function sndMsgs() {
+	let responsP = gebi("respns");
+	const option = document.querySelector('input[name="option"]:checked').value;
+	const idTransaction = gebi("idTrnsctn").value;
+	setTimeout(() => {
+		responsP.innerHTML = "";
+	}, 5000);
+	if (idTransaction.length == 0 && !onCmpt) {
+		responsP.innerHTML = "خانة (TXID / TxHash)  فارغة يرجى ملأها";
+		return false;
+	}
+	const cbn = gebi("inptCobon")?.value.trim().toUpperCase() || false;
+	const data = {
+		uid: userId,
+		option,
+		txHash: idTransaction,
+		cbn,
+		how,
+	};
+	try {
+		const bdy = { action: "vrfUsdtTr", smbl: data };
+		const rslt = await ftch(bdy);
+		//responsP.style.color = "#008221";
+		if (rslt.status == "success") {
+			localStorage.py = true;
+			gebi("isPyd").style.display = "flex";
+			gebi("cbnAfch").innerHTML = rslt.cobone;
+		} else if (rslt.status == "pending_or_not_found") {
+			responsP.innerHTML = "المعاملة قيد الانتظار أو غير موجودة.";
+		} else if (rslt.status == "already_used") {
+			responsP.innerHTML = "عذراً، هذه المعاملة تم استخدامها وتأكيدها مسبقاً.";
+		} else if (rslt.status == "failed") {
+			responsP.innerHTML = "المعاملة فشلت على الشبكة.";
+		} else if (rslt.status == "mismatch") {
+			responsP.innerHTML =
+				"المعاملة ناجحة ولكنها لا تطابق عملة USDT أو عنوان المستلم أو المبلغ المطلوب.";
+		} else if (rslt.status == "already_used") {
+			responsP.innerHTML = "هذه المعاملة قيد المعالجة أو تم استخدامها بالفعل.";
+		} else if (rslt.status == "retard") {
+			responsP.innerHTML = "عذراً، انتهت صلاحية هذا التحويل";
+		} else if (rslt.status == "insufficient") {
+			responsP.innerHTML = " رصيدك غير كافي يرجى إعادة الشحن";
+		} else if (rslt.status == "rasend") {
+			responsP.innerHTML = "عذراً، حدث خطأ أعد المحاولة";
+		}
+	} catch (error) {
+		console.error("حدث خطأ " + error);
+		responsP.innerHTML = "لم يتم ارسال الرسالة يرجى إعادة المحاولة";
+	}
+}
+
+const inptCobon = gebi("inptCobon");
+
+async function cnfrmCode() {
+	const cbnRspns = gebi("cbnRspns");
+	const bdy = { action: "cnfrmCbn", smbl: { cbnVal: inptCobon.value } };
+	const rslt = await ftch(bdy);
+	try {
+		if (rslt.statusMsge == "ok") {
+			cbnRspns.innerHTML = "تم التأكد من الكوبون";
+			cbnRspns.style.color = "#008221";
+			gebi("cM").innerHTML = "2";
+			gebi("cY").innerHTML = "20";
+		} else {
+			cbnRspns.innerHTML = "هذا الكوبون غير موجود يرجى التأكد   ";
+			cbnRspns.style.color = "#f30909";
+		}
+	} catch (error) {
+		console.error("حدث خطأ " + error);
+		cbnRspns.innerHTML = "حدث خطأ أعد المحاولة";
+		cbnRspns.style.color = "#f30909";
+	}
+	setTimeout(() => {
+		cbnRspns.innerHTML = "";
+	}, 5000);
+}
+
+async function ftch(bdy) {
+	const url = "https://rqststocks-wgqzo7cltq-ew.a.run.app";
+	const response = await fetch(url, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(bdy),
+	});
+	const rslt = await response.json();
+	return rslt;
+}
+
+function copyAddress(lien, rslt) {
+	const address = document.getElementById(lien).innerText;
+	navigator.clipboard.writeText(address).then(() => {
+		gebi(rslt).classList.add("opoacity");
+		setTimeout(() => {
+			gebi(rslt).classList.remove("opoacity");
+		}, 3000);
+	});
+}
