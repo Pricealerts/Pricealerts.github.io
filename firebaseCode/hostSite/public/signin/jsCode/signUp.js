@@ -1,4 +1,4 @@
-const lstLoclSrorge = [
+/* const lstLoclSrorge = [
 	"action",
 	"userId",
 	"userName",
@@ -14,7 +14,7 @@ const lstLoclSrorge = [
 for (let i = 0; i < lstLoclSrorge.length; i++) {
 	const strg = lstLoclSrorge[i];
 	localStorage.removeItem(strg);
-}
+} */
 
 const drction = "../accont";
 gebi("frmSgnUp").addEventListener("submit", async (e) => {
@@ -93,7 +93,7 @@ async function adedUser() {
 
 	const rspns = await ftchFirebase(bodyUp);
 	if (rspns.status == "success") {
-		await sgnIn("errmsgCnfrm");
+		await sgnIn("errmsgCnfrm",true);
 
 	} else if (rspns.status == "overNmber") {
 		gebi("errmsgCnfrm").innerText =

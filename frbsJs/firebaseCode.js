@@ -9,6 +9,7 @@ import {
 	signInWithCredential,
 	signInWithEmailAndPassword,
 	updateProfile,
+	getAdditionalUserInfo,
 } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
 import {
 	getDatabase,
@@ -16,7 +17,7 @@ import {
 	update,
 	set,
 	get,
-} from "https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js"; 
+} from "https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js";
 
 import {
 	getStorage,
@@ -37,7 +38,7 @@ const firebaseConfig = {
 	projectId: "pricealert-31787",
 	storageBucket: "pricealert-31787.firebasestorage.app",
 	//"pricealert-31787.appspot.com",
-		//"pricealert-31787.firebasestorage.app",
+	//"pricealert-31787.firebasestorage.app",
 	messagingSenderId: "200237716010",
 	appId: "1:200237716010:web:65a9e33254d2302339a953",
 	measurementId: "G-L693265WLN",
@@ -105,13 +106,42 @@ function setUpdtData(storUp, rfrnce, user) {
 
 
  */
-
+async function gtShrtUid(fullUid) {
+	const { query, orderByKey, startAt, endAt } = await import(
+		"https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js"
+	);
+	// نأخذ أول حرفين لتضييق نطاق البحث في قاعدة البيانات وتوفير البيانات
+	const prefix = fullUid.substring(0, 5);
+	const usersQuery = query(
+		ref(db, "users"),
+		orderByKey(),
+		startAt(prefix),
+		endAt(prefix + "\uf8ff"),
+	);
+	const snapshot = await get(usersQuery);
+	let bmk = null; //bestMatchKey
+	let vlu = null; //bestMatchData
+	if (snapshot.exists()) {
+		snapshot.forEach(child => {
+			const dbKey = child.key;
+			// التأكد أن الـ uid الكامل يبدأ بالمفتاح المختصر، وأنه أطول من أي تطابق سابق
+			if (fullUid.startsWith(dbKey)) {
+				if (!bmk || dbKey.length > bmk.length) {
+					bmk = dbKey;
+					vlu = child.val(); // 👈 البيانات أصبحت جاهزة هنا فوراً!
+				}
+			}
+		});
+	}
+	return bmk ? { user: ref(db, "users/" + bmk), vlu, sid: bmk } : null;
+}
 export {
 	getAuth,
 	signInWithPopup,
 	signOut,
 	auth,
-/* 	setUpdtData, */
+	getAdditionalUserInfo,
+	/* 	setUpdtData, */
 	onAuthStateChanged,
 	signInWithEmailAndPassword,
 	signInWithCredential,
@@ -127,4 +157,5 @@ export {
 	storageRef,
 	uploadBytes,
 	getDownloadURL,
+	gtShrtUid,
 };

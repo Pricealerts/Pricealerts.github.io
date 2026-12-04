@@ -1,4 +1,5 @@
 import axios from "axios";
+import { gtpymntDadi, vrfUsdtTr, cnfrmCbn, ctCbn } from "./pymnt.js";
 
 let BOT_TOKENEV;
 if (!BOT_TOKENEV) {
@@ -10,13 +11,16 @@ if (!chatIdAbdelhadi) {
 }
 
 async function rtrnFn(data) {
-	const { action, smbl='BTC' } = data;
+	const { action, smbl = "BTC" } = data;
 	const actionMap = {
 		srchSmbls: srchSmbls,
 		sendMessage: sendMesageFn,
 		gtPr: price,
-		gtApiKy:rndmKey,
-		pymntMsge:pymntMsge
+		gtApiKy: rndmKey,
+		gtpymntDadi: gtpymntDadi,
+		ctCbn: ctCbn,
+		cnfrmCbn: cnfrmCbn,
+		vrfUsdtTr: vrfUsdtTr,
 	};
 	const executeAction = actionMap[action];
 	if (executeAction) {
@@ -48,19 +52,7 @@ async function sendMesageFn(messageText) {
 		return { statusMsge: "no" };
 	}
 }
-async function pymntMsge(messageText) {
-	try {
-		const msag = `عبدالهادي   تم ارسال المال اليك من : ${messageText.nameUser} <br />
-			ايميله : ${messageText.emailUser} <br />
-			الإشتراك : ${messageText.option} ,<br />
-			id Transaction : ${messageText.idTransaction} ,
-			`;
-		await sendTelegramMessage(chatIdAbdelhadi, msag);
-		return { statusMsge: "ok" };
-	} catch (error) {
-		return { statusMsge: "no" };
-	}
-}
+
 /////// nta3 telegram
 async function sendTelegramMessage(chatId, messageText) {
 	if (!BOT_TOKENEV || BOT_TOKENEV === "YOUR_BOT_TOKENEV") {
@@ -194,4 +186,12 @@ async function price(smbl) {
 	}
 }
 
-export { rtrnFn };
+// ملف (الطريقة الأكثر أماناً مع Firebase)
+export function getBotToken() {
+	return process.env.BOT_TOKEN;
+}
+export function dadiChatId() {
+	return process.env.DADI_CHAT_ID;
+}
+
+export { rtrnFn, gtCobon, sendTelegramMessage, dadiChatId };

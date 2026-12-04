@@ -14,7 +14,7 @@ gebi("frmSgnIn").addEventListener("submit", async e => {
 		return false;
 	}
 
-	await sgnIn("errmsgsgnIn");
+	await sgnIn("errmsgsgnIn",false);
 	
 });
 
@@ -121,7 +121,7 @@ gebi("newPswrd").addEventListener("submit", async e => {
 			}, 2000);
 		}
 		if (data.status == "success") {
-			await sgnIn("errmsgsgnIn");
+			await sgnIn("errmsgsgnIn",false);
 		} else {
 			gebi("errmsgsgnIn").innerText = "حدث خطأ أعد المحاولة ";
 			gebi("errmsgsgnIn").style.color = "red";
@@ -134,7 +134,7 @@ gebi("newPswrd").addEventListener("submit", async e => {
 });
 
 
-async function sgnIn(msgErr) {
+async function sgnIn(msgErr,isNewUser) {
 	gebi(msgErr).innerText = "جاري التسجيل...";
 	gebi(msgErr).style.color = "black";
 	try {
@@ -144,7 +144,7 @@ async function sgnIn(msgErr) {
 			userPassword
 		);
 
-		await updateUserData(userCredential.user);
+		await updateUserData(userCredential.user,isNewUser);
 		userPassword = "";
 
 	} catch (error) {
