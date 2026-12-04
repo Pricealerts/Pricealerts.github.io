@@ -2,7 +2,7 @@ let UserImage = localStorage.base64Pctr || "/imgs/web/apple-touch-icon.png";
 let accont = "";
 
 let enteEsc = `<a  id="signOutLink" style="cursor:pointer" href="https://pricealerts.web.app/signin" >
-        			تسجبل الدخول
+        			تسجيل الدخول
  					<img src="/imgs/web/signin-svgrepo-com.svg" alt="">
 				</a> `;
 
