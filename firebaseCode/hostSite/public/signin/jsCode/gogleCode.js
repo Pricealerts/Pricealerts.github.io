@@ -7,6 +7,7 @@ import {
 	signInWithCredential,
 	GoogleAuthProvider,
 	getAdditionalUserInfo,
+	get,
 	//signInWithEmailAndPassword, // rah f signin
 	/* jiht db */
 	db,
@@ -122,7 +123,8 @@ async function updateUserData(user, isNewUser) {
 			imgUrl = await setData(userRef, user, idf);
 		} else {
 			const imgUrlEID = user.photoURL;
-			const indId = imgUrlEID.lastIndexOf("usrId-");
+			let indId = imgUrlEID.lastIndexOf("usrId-");
+			if (indId == -1) indId = await gtShrtUid(uid);
 			const iUid = indId + 6;
 			idf = imgUrlEID.substring(iUid, imgUrlEID.lngth) || idf;
 			const userRef = ref(db, "users/" + idf);
@@ -141,7 +143,7 @@ async function updateUserData(user, isNewUser) {
 						: value;
 				localStorage.setItem(key, formattedValue);
 			}
-			imgUrl = imgUrlEID.substring(0, indId);
+			if (indId > -1) imgUrl = imgUrlEID.substring(0, indId) || imgUrlEID;
 			if (usrVl.cbn) {
 				const bdy = { action: "ctCbn", smbl: { cbn: usrVl.cbn } };
 				const cobnDt = await ftch(bdy);
@@ -151,9 +153,9 @@ async function updateUserData(user, isNewUser) {
 				}
 			}
 		}
-		console.log('id final is :');
+		console.log("id final is :");
 		console.log(idf);
-		
+
 		localStorage.uesrEmail = user.email;
 		localStorage.userName = user.displayName;
 		localStorage.uid = idf;
@@ -164,7 +166,9 @@ async function updateUserData(user, isNewUser) {
 			console.log("img url is : " + imgUrl);
 			//let srcImg = localStorage.uP; //userPicture
 			const indx = imgUrl.lastIndexOf("=") + 1;
-			const i2 = imgUrl.indexOf("googl");
+			const i2 = imgUrl.indexOf("https://lh3.googleusercontent.com/");
+			console.log("rah 168");
+
 			const newImgUrl =
 				indx !== -1 && i2 !== -1
 					? imgUrl.substring(0, indx) + "s300-c"
@@ -172,9 +176,7 @@ async function updateUserData(user, isNewUser) {
 			/* srcImg == "fs" && */
 			if (indx == -1 || i2 == -1) {
 				const imgBase64 = await storgImgBase64(idf);
-				if (!imgBase64) {
-					await gogleImg(newImgUrl);
-				}
+				imgBase64 || (await gogleImg(t));
 			} else {
 				await gogleImg(newImgUrl);
 			}
@@ -205,8 +207,8 @@ async function setData(userRef, user, uid) {
 		////////////////////
 		const uPhoto = user.photoURL;
 		const urlPlusId = uPhoto + "usrId-" + uid;
-		// تحديث Firebase Auth 
-		await updateProfile(user, { urlPlusId });
+		// تحديث Firebase Auth
+		await updateProfile(user, { photoURL: urlPlusId });
 		return uPhoto;
 	} catch (error) {
 		console.log("err setData");

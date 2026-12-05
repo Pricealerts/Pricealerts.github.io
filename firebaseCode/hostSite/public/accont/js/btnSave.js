@@ -12,7 +12,7 @@ import {
 	getDownloadURL,
 } from "https://pricealerts.github.io/frbsJs/firebaseCode.js";
 // const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzAoBdBnx3by3AwPW2H1zZQtGEVNiYux1DlVAj47Zz6hrTqORan378zeyDycwLXXZLJTA/exec"; // رابط apps script
-let userBr, UserImage;
+let userBr;
 const shrtUid = localStorage.uid;
 const oldUsrNm = localStorage.userName;
 
@@ -116,9 +116,12 @@ gebi("formSave").addEventListener("submit", async e => {
 		await uploadBytes(fileRef, blob);
 		// جلب الرابط
 		const photoURL = await getDownloadURL(fileRef);
-		const urlPlusId = photoURL + "usrId=" + shrtUid;
+		console.log('photoURL is :');
+		console.log(photoURL);
+		
+		const urlPlusId = photoURL + "usrId-" + shrtUid;
 		// تحديث Firebase Auth
-		await updateProfile(userBr, { urlPlusId });
+		await updateProfile(userBr, {photoURL: urlPlusId });
 		console.log("تم تغيير الصورة بنجاح ✅");
 		bodySet.uP = "fs";
 		localStorage.base64Pctr = file; //  base64
@@ -137,7 +140,7 @@ gebi("formSave").addEventListener("submit", async e => {
 			gebi("rspns").style.color = "green";
 			setTimeout(() => {
 				gebi("rspns").innerText = "";
-				window.location.href = "https://pricealerts.web.app";
+				//window.location.href = "https://pricealerts.web.app";
 			}, 3000);
 		}
 	} catch (error) {
@@ -234,7 +237,7 @@ function gebi(el) {
 let prmyrInpts;
 strtFunctn();
 function strtFunctn() {
-	gebi("base64Pctr").src = UserImage || "/imgs/web/apple-touch-icon.png";
+	gebi("base64Pctr").src = localStorage.base64Pctr || "/imgs/web/apple-touch-icon.png";
 	gebi("userName").innerText = localStorage.userName || "إسمك";
 	gebi("uesrEmail").innerHTML = localStorage.userEmail || "إيميلك";
 	gebi("chtId1").value = localStorage.c1 || "";
@@ -250,3 +253,10 @@ function valInpts() {
 		gebi("chtId3").value
 	);
 }
+
+
+/* 
+
+https://firebasestorage.googleapis.com/v0/b/pricealert-31787.firebasestorage.app/o/avatars%2FbDvK5?alt=media&token=0940ebf7-392d-49b9-b469-5812c2fefd95
+https://firebasestorage.googleapis.com/v0/b/pricealert-31787.firebasestorage.app/o/avatars%2FbDvK5?alt=media&token=0940ebf7-392d-49b9-b469-5812c2fefd95usrId-bDvK5 
+*/

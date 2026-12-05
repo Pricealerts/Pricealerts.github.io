@@ -46,6 +46,7 @@ body {
 	height: calc(var(--height-img) * 1%);
 	transition: opacity 0.3s ease;
 	cursor: pointer;
+	border: 1px solid #555;
 }
 .profile-photo:hover .imgCv {
 	opacity: 0.8;
@@ -433,7 +434,7 @@ button {
 	transform: translateY(-2px);
 } */
 
-button:active {
+/* button:active {
 	transform: translateY(0);
 	background-color: #004085;
-}
+} */
