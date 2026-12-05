@@ -1,5 +1,5 @@
 gebi("setAlertButton").addEventListener("click", async () => {
-	if(!localStorage.py) return geb("toPymnt").classList.remove("n");
+	if(!localStorage.py) return gebi("toPymnt").classList.remove("n");
 	const isTelegramAlert = alertTypeTelegramCheckbox.checked;
 	const isBrowserAlert = alertTypeBrowserCheckbox.checked;
 	const prc = currentPriceDisplay.textContent.trim();
