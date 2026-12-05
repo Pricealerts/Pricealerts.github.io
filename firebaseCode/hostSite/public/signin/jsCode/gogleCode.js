@@ -156,7 +156,7 @@ async function updateUserData(user, isNewUser) {
 		console.log("id final is :");
 		console.log(idf);
 
-		localStorage.uesrEmail = user.email;
+		localStorage.userEmail = user.email;
 		localStorage.userName = user.displayName;
 		localStorage.uid = idf;
 		// imege parti

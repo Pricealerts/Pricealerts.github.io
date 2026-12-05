@@ -239,7 +239,7 @@ strtFunctn();
 function strtFunctn() {
 	gebi("base64Pctr").src = localStorage.base64Pctr || "/imgs/web/apple-touch-icon.png";
 	gebi("userName").innerText = localStorage.userName || "إسمك";
-	gebi("uesrEmail").innerHTML = localStorage.userEmail || "إيميلك";
+	gebi("userEmail").innerHTML = localStorage.userEmail || "إيميلك";
 	gebi("chtId1").value = localStorage.c1 || "";
 	gebi("chtId2").value = localStorage.c2 || "";
 	gebi("chtId3").value = localStorage.c3 || "";
