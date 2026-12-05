@@ -106,71 +106,40 @@ function setUpdtData(storUp, rfrnce, user) {
 
 
  */
-/* async function gtShrtUid(fullUid) {
-	try {
-		const { query, orderByKey, startAt, endAt } = await import(
-			"https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js"
-		);
-		// نأخذ أول حرفين لتضييق نطاق البحث في قاعدة البيانات وتوفير البيانات
-		const prefix = fullUid.substring(0, 5);
-		const usersQuery = query(
-			ref(db, "users"),
-			orderByKey(),
-			startAt(prefix),
-			endAt(prefix + "\uf8ff"),
-		);
-		const snapshot = await get(usersQuery);
-		let bmk = null; //bestMatchKey
-		let vlu = null; //bestMatchData
-		if (snapshot.exists()) {
-			snapshot.forEach(child => {
-				const dbKey = child.key;
-				// التأكد أن الـ uid الكامل يبدأ بالمفتاح المختصر، وأنه أطول من أي تطابق سابق
-				if (fullUid.startsWith(dbKey)) {
-					if (!bmk || dbKey.length > bmk.length) {
-						bmk = dbKey;
-						vlu = child.val(); // 👈 البيانات أصبحت جاهزة هنا فوراً!
-					}
-				}
-			});
-		}
-		return bmk ? { user: ref(db, "users/" + bmk), vlu, sid: bmk } : false;
-	} catch (error) {
-		console.log("err : " + error);
-		return false;
-	}
-} */
 
-async function gtShrtUid(fullUid) {
+async function gtShrtUid(fullUid, lengths = [5, 7, 10]) {
 	try {
 		// ضع هنا الأطوال المحتملة للمعرف المختصر مرتبة من الأطول إلى الأقصر
-		const lengths = [5, 7, 10];
+		//const lengths = [5, 7, 10];
 
 		const promises = lengths.map(len => {
 			const shortId = fullUid.substring(0, len);
 			return get(ref(db, "users/" + shortId)).then(snap => ({
-				sid: shortId,
+				sId: shortId,
 				snap,
+				len,
 			}));
 		});
 
 		const results = await Promise.all(promises);
-		let rsltFnl = false;
+		let lngthFnl = false;
 		for (const res of results) {
-			if (res.snap.exists()) {
-				rsltFnl = {
-					user: ref(db, "users/" + res.sid),
-					vlu: res.snap.val(),
-					sid: res.sid,
-				};
-			}else{
-				break
+			if (!res.snap.exists()) {
+				lngthFnl = res.len;
+				break;
 			}
 		}
-		return rsltFnl;
+		if (!lngthFnl) lngthFnl = await gtShrtUid(fullUid, [12, 15, 18]);
+		if (!lngthFnl) lngthFnl = 18;
+		return lngthFnl;
+		/* {
+				user: ref(db, "users/" + res.sId),
+				vlu: res.snap.val(),
+				sId: res.sId,
+			} */
 	} catch (error) {
 		console.log("err : " + error);
-		return false;
+		return 18;
 	}
 }
 

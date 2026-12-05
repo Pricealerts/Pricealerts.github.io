@@ -1,8 +1,8 @@
 import {
 	//signOut,
 	auth,
-	/* getAuth,
-	updateProfile, */
+	/* getAuth,*/
+	updateProfile,
 	onAuthStateChanged,
 	signInWithCredential,
 	GoogleAuthProvider,
@@ -35,7 +35,7 @@ window.handleCredentialResponse = response => {
 		.then(async result => {
 			// يمكنك هنا الحصول على بيانات المستخدم (مثل الاسم والبريد الإلكتروني)
 			let user = result.user;
-			console.log("تم تسجيل الدخول بنجاح:", user);
+			//console.log("تم تسجيل الدخول بنجاح:", user);
 			// 1. استخراج المعلومات الإضافية لمعرفة هل هو مستخدم جديد أم قديم
 			const additionalInfo = getAdditionalUserInfo(result);
 			const isNewUser = additionalInfo.isNewUser;
@@ -44,6 +44,7 @@ window.handleCredentialResponse = response => {
 				// يمكنك تمرير true للدالة أو إنشاء حساب جديد في قاعدة البيانات
 				await updateUserData(user, true);
 			} else {
+				console.log("مستخدم قديم :", user);
 				// تحديث بيانات المستخدم في قاعدة البيانات
 				await updateUserData(user, false);
 			}
@@ -105,25 +106,34 @@ async function ftch(bdy) {
 	return rslt;
 }
 
-let iLoup = 0;
 async function updateUserData(user, isNewUser) {
-	iLoup++;
 	try {
 		const uid = user.uid;
-		let idf = uid.slice(0, 5); // id finale
-		console.log("isNewUser is :");
-		console.log(isNewUser);
-		const userRef = await gtShrtUid(uid);
+		let idf = uid.slice(0, 10); // id finale
+		let imgUrl;
+
 		if (isNewUser) {
-			if (userRef) {
-				const lngth = userRef.sid.length + 1 || 5;
+			const lUid = await gtShrtUid(uid); //length uid
+			if (lUid) {
+				const lngth = lUid || 10;
 				idf = uid.slice(0, lngth) || idf;
 			}
-			const userRef2 = ref(db, "users/" + idf);
-			await setData(userRef2.user, user);
+			const userRef = ref(db, "users/" + idf);
+			imgUrl = await setData(userRef, user, idf);
 		} else {
-			if (userRef) idf = userRef.sid;
-			const usrVl = userRef.vlu || null;
+			const imgUrlEID = user.photoURL;
+			const indId = imgUrlEID.lastIndexOf("usrId-");
+			const iUid = indId + 6;
+			idf = imgUrlEID.substring(iUid, imgUrlEID.lngth) || idf;
+			const userRef = ref(db, "users/" + idf);
+			const snp = await get(userRef); //snapshot
+			let usrVl;
+			if (snp.exists()) {
+				usrVl = snp.val(); // استخراج البيانات الفعلية
+			} else {
+				console.log("المستخدم غير موجود");
+				return;
+			}
 			for (const [key, value] of Object.entries(usrVl)) {
 				const formattedValue =
 					typeof value === "object" && value !== null
@@ -131,6 +141,7 @@ async function updateUserData(user, isNewUser) {
 						: value;
 				localStorage.setItem(key, formattedValue);
 			}
+			imgUrl = imgUrlEID.substring(0, indId);
 			if (usrVl.cbn) {
 				const bdy = { action: "ctCbn", smbl: { cbn: usrVl.cbn } };
 				const cobnDt = await ftch(bdy);
@@ -140,22 +151,26 @@ async function updateUserData(user, isNewUser) {
 				}
 			}
 		}
+		console.log('id final is :');
+		console.log(idf);
+		
 		localStorage.uesrEmail = user.email;
 		localStorage.userName = user.displayName;
 		localStorage.uid = idf;
-		let imgUrl = user.photoURL;
+		// imege parti
 		if (imgUrl == "https://pricealerts.web.app/imgs/web/icon-512-maskable.png")
 			localStorage.setItem("base64Pctr", imgUrl);
 		else {
-			//console.log("img url is : " + imgUrl);
-			let srcImg = localStorage.uP; //userPicture
+			console.log("img url is : " + imgUrl);
+			//let srcImg = localStorage.uP; //userPicture
 			const indx = imgUrl.lastIndexOf("=") + 1;
-			const ind2 = imgUrl.lastIndexOf("googl");
+			const i2 = imgUrl.indexOf("googl");
 			const newImgUrl =
-				indx !== -1 && ind2 !== -1
+				indx !== -1 && i2 !== -1
 					? imgUrl.substring(0, indx) + "s300-c"
 					: imgUrl;
-			if (/* srcImg == "fs" */ indx == -1 && ind2 !== -1) {
+			/* srcImg == "fs" && */
+			if (indx == -1 || i2 == -1) {
 				const imgBase64 = await storgImgBase64(idf);
 				if (!imgBase64) {
 					await gogleImg(newImgUrl);
@@ -164,27 +179,39 @@ async function updateUserData(user, isNewUser) {
 				await gogleImg(newImgUrl);
 			}
 		}
-		localStorage.nmberPrmpt = 0;
 		//window.location.href = drction;
 	} catch (error) {
 		console.log("error updateUsrData is : " + error);
 	}
 }
 
-async function setData(userRef, user) {
-	const infoUser = {
-		up: "nS", //userPicture
-		c1: "",
-		c2: "",
-		c3: "",
-		//lastLogin: new Date().toISOString(),
-		//status: "online",
-	};
-	await set(userRef, infoUser).then(() => {
-		for (const key in infoUser) {
-			localStorage[key] = infoUser[key];
-		}
-	});
+async function setData(userRef, user, uid) {
+	try {
+		const infoUser = {
+			c1: "",
+			c2: "",
+			c3: "",
+			//lastLogin: new Date().toISOString(),
+			//status: "online",
+		};
+		console.log("userRef is :");
+		console.log(userRef);
+
+		await set(userRef, infoUser).then(() => {
+			for (const key in infoUser) {
+				localStorage[key] = infoUser[key];
+			}
+		});
+		////////////////////
+		const uPhoto = user.photoURL;
+		const urlPlusId = uPhoto + "usrId-" + uid;
+		// تحديث Firebase Auth 
+		await updateProfile(user, { urlPlusId });
+		return uPhoto;
+	} catch (error) {
+		console.log("err setData");
+		console.log(error);
+	}
 }
 
 // مراقبة حالة تسجيل الدخول
@@ -197,33 +224,44 @@ onAuthStateChanged(auth, async user => {
 });
 
 async function gogleImg(source) {
-	try {
-		const img = new Image();
-		img.crossOrigin = "anonymous"; // مهم لو الصورة من رابط خارجي
-		// استخدم Promise لتحويل event onload إلى عملية غير متزامنة
-		const base64 = await new Promise((resolve, reject) => {
-			img.onload = function () {
-				const canvas = document.createElement("canvas");
-				const ctx = canvas.getContext("2d");
-				canvas.width = img.naturalWidth;
-				canvas.height = img.naturalHeight;
-				ctx.drawImage(img, 0, 0);
-				const base64Image = canvas.toDataURL("image/png");
-				resolve(base64Image); // أعد النتيجة بعد الرسم
+	const fallback = "https://pricealerts.web.app/imgs/web/icon-512-maskable.png";
+	async function loadImage(url) {
+		return new Promise((resolve, reject) => {
+			const img = new Image();
+			img.crossOrigin = "anonymous";
+			img.onload = () => {
+				try {
+					const canvas = document.createElement("canvas");
+					canvas.width = img.naturalWidth;
+					canvas.height = img.naturalHeight;
+					const ctx = canvas.getContext("2d");
+					if (!ctx) throw new Error("Canvas context unavailable");
+					ctx.drawImage(img, 0, 0);
+					resolve(canvas.toDataURL("image/png"));
+				} catch (error) {
+					reject(error);
+				}
 			};
-			img.onerror = function () {
-				// أعد خطأ إذا فشل التحميل
-				reject("فشل تحميل الصورة");
-				source = "https://pricealerts.web.app/imgs/web/icon-512-maskable.png";
+			img.onerror = () => {
+				reject(new Error("فشل تحميل الصورة"));
 			};
-
-			img.src = source; // ابدأ تحميل الصورة
+			img.src = url;
 		});
-		// بعد تحميل الصورة وتحويلها إلى Base64، يمكنك حفظها في localStorage
+	}
+	try {
+		let base64;
+		try {
+			base64 = await loadImage(source);
+		} catch {
+			console.warn("الصورة الأصلية فشلت، جاري تحميل البديلة...");
+			base64 = await loadImage(fallback);
+		}
 		localStorage.setItem("base64Pctr", base64);
-		console.log("تم حفظ الصورة بنجاح  في locale storg ✔️");
+		console.log("تم حفظ الصورة بنجاح ✔️");
+		return base64;
 	} catch (error) {
-		console.error(error); // التعامل مع الأخطاء في حالة فشل تحميل الصورة
+		console.error("حدث خطأ:", error);
+		return null;
 	}
 }
 
@@ -260,8 +298,6 @@ async function storgImgBase64(userId) {
 		}
 	}
 }
-
-console.log("hadi jdida 39");
 
 //export { auth };
 

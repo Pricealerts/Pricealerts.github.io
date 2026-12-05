@@ -12,13 +12,14 @@ import {
 	getDownloadURL,
 } from "https://pricealerts.github.io/frbsJs/firebaseCode.js";
 // const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzAoBdBnx3by3AwPW2H1zZQtGEVNiYux1DlVAj47Zz6hrTqORan378zeyDycwLXXZLJTA/exec"; // رابط apps script
-let userBr,UserImage;
+let userBr, UserImage;
 const shrtUid = localStorage.uid;
 const oldUsrNm = localStorage.userName;
 
 onAuthStateChanged(auth, async user => {
 	if (user) {
 		userBr = user;
+		
 	} else {
 		window.location.href = "/signin";
 	}
@@ -115,8 +116,9 @@ gebi("formSave").addEventListener("submit", async e => {
 		await uploadBytes(fileRef, blob);
 		// جلب الرابط
 		const photoURL = await getDownloadURL(fileRef);
+		const urlPlusId = photoURL + "usrId=" + shrtUid;
 		// تحديث Firebase Auth
-		await updateProfile(userBr, { photoURL });
+		await updateProfile(userBr, { urlPlusId });
 		console.log("تم تغيير الصورة بنجاح ✅");
 		bodySet.uP = "fs";
 		localStorage.base64Pctr = file; //  base64
