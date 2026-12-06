@@ -10,6 +10,22 @@ function gebi(pr) {
 let onCmpt = false;
 
 const gtCbn = () => {
+	console.log('fffff');
+	if (!localStorage.uid) {
+		let n = 6;
+		const r = setInterval(() => {n--
+			gebi("pirantCntynr").innerHTML = `<p style="font-size: 30px;text-align: center;"> 
+				لم تقم بتسجيل الدخول سيتم توجيهك إليه بعد 
+				<span style="color: #109a6c;font-weight: bold;">${n}</span>
+				 ثانية	</p>`;
+			if (n == 0) {
+				clearInterval(r);
+				localStorage.inPyd = true
+				window.location.href = "https://pricealerts.web.app/signin";
+			}
+		}, 1000);
+	}
+
 	if (!localStorage.cbn) return false;
 	how = "onBns";
 	gebi("gtOfCmpt").style.display = "block";
@@ -38,7 +54,7 @@ const gtCbn = () => {
 		<p id="respns" style="text-align: center; color: #f30909"></p>`;
 	});
 };
-gtCbn;
+gtCbn();
 const userId = localStorage.uid;
 let emailUser;
 gebi("sndMsg").addEventListener("click", sndMsgs);

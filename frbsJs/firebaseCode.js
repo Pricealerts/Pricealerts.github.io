@@ -106,12 +106,12 @@ function setUpdtData(storUp, rfrnce, user) {
 
 
  */
-
-async function gtShrtUid(fullUid, lengths = [5, 7, 10]) {
+let isPrmr = false;
+async function lngthUid(fullUid, lengths = [5, 7, 10]) {
 	try {
 		// ضع هنا الأطوال المحتملة للمعرف المختصر مرتبة من الأطول إلى الأقصر
 		//const lengths = [5, 7, 10];
-
+		isPrmr = isPrmr ? false : true;
 		const promises = lengths.map(len => {
 			const shortId = fullUid.substring(0, len);
 			return get(ref(db, "users/" + shortId)).then(snap => ({
@@ -124,13 +124,14 @@ async function gtShrtUid(fullUid, lengths = [5, 7, 10]) {
 		const results = await Promise.all(promises);
 		let lngthFnl = false;
 		for (const res of results) {
+			console.log(res);
 			if (!res.snap.exists()) {
 				lngthFnl = res.len;
 				break;
 			}
 		}
-		if (!lngthFnl) lngthFnl = await gtShrtUid(fullUid, [12, 15, 18]);
-		if (!lngthFnl) lngthFnl = 18;
+		if (!lngthFnl && isPrmr) lngthFnl = await gtShrtUid(fullUid, [12, 15, 18]);
+		if (!lngthFnl) lngthFnl = 10;
 		return lngthFnl;
 		/* {
 				user: ref(db, "users/" + res.sId),
@@ -139,7 +140,7 @@ async function gtShrtUid(fullUid, lengths = [5, 7, 10]) {
 			} */
 	} catch (error) {
 		console.log("err : " + error);
-		return 18;
+		return 10;
 	}
 }
 
@@ -165,5 +166,5 @@ export {
 	storageRef,
 	uploadBytes,
 	getDownloadURL,
-	gtShrtUid,
+	lngthUid,
 };

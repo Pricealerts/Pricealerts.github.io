@@ -14,7 +14,7 @@ import {
 	ref,
 	update,
 	set,
-	gtShrtUid,
+	lngthUid,
 	/* jiht storag */
 	getDownloadURL,
 	storageRef,
@@ -114,7 +114,7 @@ async function updateUserData(user, isNewUser) {
 		let imgUrl;
 
 		if (isNewUser) {
-			const lUid = await gtShrtUid(uid); //length uid
+			const lUid = await lngthUid(uid); //length uid
 			if (lUid) {
 				const lngth = lUid || 10;
 				idf = uid.slice(0, lngth) || idf;
@@ -124,9 +124,14 @@ async function updateUserData(user, isNewUser) {
 		} else {
 			const imgUrlEID = user.photoURL;
 			let indId = imgUrlEID.lastIndexOf("usrId-");
-			if (indId == -1) indId = await gtShrtUid(uid);
-			const iUid = indId + 6;
-			idf = imgUrlEID.substring(iUid, imgUrlEID.lngth) || idf;
+			if (indId == -1) {
+				indId = (await lngthUid(uid)) || 10;
+				idf = uid.slice(0, indId);
+			} else {
+				const iUid = indId + 6;
+				idf = imgUrlEID.substring(iUid, imgUrlEID.lngth) || idf;
+			}
+
 			const userRef = ref(db, "users/" + idf);
 			const snp = await get(userRef); //snapshot
 			let usrVl;
@@ -153,9 +158,6 @@ async function updateUserData(user, isNewUser) {
 				}
 			}
 		}
-		console.log("id final is :");
-		console.log(idf);
-
 		localStorage.userEmail = user.email;
 		localStorage.userName = user.displayName;
 		localStorage.uid = idf;
@@ -163,12 +165,9 @@ async function updateUserData(user, isNewUser) {
 		if (imgUrl == "https://pricealerts.web.app/imgs/web/icon-512-maskable.png")
 			localStorage.setItem("base64Pctr", imgUrl);
 		else {
-			console.log("img url is : " + imgUrl);
 			//let srcImg = localStorage.uP; //userPicture
 			const indx = imgUrl.lastIndexOf("=") + 1;
-			const i2 = imgUrl.indexOf("https://lh3.googleusercontent.com/");
-			console.log("rah 168");
-
+			const i2 = imgUrl.indexOf("lh3.googleusercontent.com/");
 			const newImgUrl =
 				indx !== -1 && i2 !== -1
 					? imgUrl.substring(0, indx) + "s300-c"
@@ -181,7 +180,9 @@ async function updateUserData(user, isNewUser) {
 				await gogleImg(newImgUrl);
 			}
 		}
-		//window.location.href = drction;
+		let drction = '../accont';
+		if(localStorage.inPyd) drction = "../Payment"
+		window.location.href = drction;
 	} catch (error) {
 		console.log("error updateUsrData is : " + error);
 	}
@@ -256,7 +257,7 @@ async function gogleImg(source) {
 			base64 = await loadImage(source);
 		} catch {
 			console.warn("الصورة الأصلية فشلت، جاري تحميل البديلة...");
-			base64 = await loadImage(fallback);
+			base64 = fallback;
 		}
 		localStorage.setItem("base64Pctr", base64);
 		console.log("تم حفظ الصورة بنجاح ✔️");

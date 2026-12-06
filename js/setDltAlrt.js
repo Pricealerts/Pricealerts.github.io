@@ -1,5 +1,5 @@
 gebi("setAlertButton").addEventListener("click", async () => {
-	if(!localStorage.py) return gebi("toPymnt").classList.remove("n");
+	if(localStorage.notpy) return gebi("toPymnt").classList.remove("n");
 	const isTelegramAlert = alertTypeTelegramCheckbox.checked;
 	const isBrowserAlert = alertTypeBrowserCheckbox.checked;
 	const prc = currentPriceDisplay.textContent.trim();
@@ -154,6 +154,7 @@ async function manageAlertOnFirebase(action, alertData = null) {
 		return true;
 	} else if (data.status == "notPaid") {
 		geb("toPymnt").classList.remove("n");
+		localStorage.notpy = true;
 		/* alertStatus.textContent =
 			"انتهت صلاحية الإشتراك في النسخة المجانية عليك الإشتراك في النسخة المدفوعة لمواصلة العملية";
 		alertStatus.style.color = "red"; */

@@ -123,7 +123,7 @@ gebi("formSave").addEventListener("submit", async e => {
 		// تحديث Firebase Auth
 		await updateProfile(userBr, {photoURL: urlPlusId });
 		console.log("تم تغيير الصورة بنجاح ✅");
-		bodySet.uP = "fs";
+		//bodySet.uP = "fs";
 		localStorage.base64Pctr = file; //  base64
 	}
 	for (const key in bodySet) {
@@ -140,7 +140,8 @@ gebi("formSave").addEventListener("submit", async e => {
 			gebi("rspns").style.color = "green";
 			setTimeout(() => {
 				gebi("rspns").innerText = "";
-				//window.location.href = "https://pricealerts.web.app";
+				
+				window.location.href = "https://pricealerts.web.app";
 			}, 3000);
 		}
 	} catch (error) {

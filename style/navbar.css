@@ -151,6 +151,7 @@ body {
 	border-radius: 10px;
 	gap: 20px;
 	flex-direction: column;
+	border: 2px solid #003d00;
 }
 .plaquePay button {
 	width: fit-content;
