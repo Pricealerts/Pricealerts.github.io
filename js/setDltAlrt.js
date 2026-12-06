@@ -55,7 +55,7 @@ gebi("setAlertButton").addEventListener("click", async () => {
 		newAlrt.e2 = "binance";
 		if (newAlrt.s !== smbl) newAlrt.s2 = smbl;
 	}
-	//usEml
+	//userId
 	if (localStorage.uid) newAlrt.uid = localStorage.uid;
 
 	// التعامل مع تنبيه تيليجرام عبر firebase

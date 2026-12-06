@@ -178,7 +178,7 @@ async function cntctUser(data) {
 				شكرا`;
 			const sendMsg = await sendTelegramMessage(idChat, message);
 			if (sendMsg.success) {
-				gtChIdExixst = { c: 1, p: 0 };
+				gtChIdExixst = { c: 1 };
 				await callDb.set(gtChIdExixst);
 				//rspns.status = "success";
 				rspns.okRspns = true;
@@ -192,10 +192,10 @@ async function cntctUser(data) {
 		}
 
 		gtChIdExixst = getChId.val();
-		let { c, p } = gtChIdExixst;
+		let { c } = gtChIdExixst;
 		if (c <= 5 /*31dy*/) {
 			c++;
-			gtChIdExixst = { c, p };
+			gtChIdExixst = { c };
 			await callDb.set(gtChIdExixst);
 			rspns.okRspns = true;
 		} else if (c > 5 && data.uid) {

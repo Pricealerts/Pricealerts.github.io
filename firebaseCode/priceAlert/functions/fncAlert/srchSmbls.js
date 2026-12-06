@@ -312,7 +312,7 @@ async function chngOfDb(promises) {
 /**
  * دالة مساعدة لتحويل الفاصل الزمني النصي إلى مللي ثانية.
  */
-function parseIntervalToMilliseconds(interval) {
+/* function parseIntervalToMilliseconds(interval) {
 	const value = parseInt(interval.slice(0, -1));
 	const unit = interval.slice(-1);
 	switch (unit) {
@@ -328,7 +328,7 @@ function parseIntervalToMilliseconds(interval) {
 			return 0; // Should not happen with defined intervals
 	}
 }
-
+ */
 /**
  * دالة لإرسال رسالة Telegram.
  */
