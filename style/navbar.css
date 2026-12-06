@@ -68,6 +68,11 @@ body {
 	background: #bbb;
 	cursor: pointer;
 }
+ .gradient-border-box {
+    padding: 4px; /* يمثل سُمك الإطار */
+     border-radius: 50%;  /* انسيابية الحواف */
+    background: linear-gradient(45deg, #ff007f, #ff8c00, #00e5ff, #8a2be2);
+  }
 .imgNavbar {
 	height: 50px;
 	border-radius: 50%;

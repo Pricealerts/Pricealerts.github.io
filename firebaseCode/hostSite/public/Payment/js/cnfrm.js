@@ -80,7 +80,6 @@ async function sndMsgs() {
 	try {
 		const bdy = { action: "vrfUsdtTr", smbl: data };
 		const rslt = await ftch(bdy);
-		//responsP.style.color = "#008221";
 		if (rslt.status == "success") {
 			localStorage.py = true;
 			gebi("isPyd").style.display = "flex";

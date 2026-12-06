@@ -1,7 +1,7 @@
 let UserImage = localStorage.base64Pctr || "/imgs/web/apple-touch-icon.png";
 let accont = "";
 
-let enteEsc = `<a  id="signOutLink" style="cursor:pointer" href="https://pricealerts.web.app/signin" >
+let enteEsc = `<a id="signOutLink" style="cursor:pointer" href="https://pricealerts.web.app/signin" >
         			تسجيل الدخول
  					<img src="/imgs/web/signin-svgrepo-com.svg" alt="">
 				</a> `;
@@ -11,16 +11,16 @@ if (localStorage.base64Pctr) {
 	accont = `<a id="accountLink" class="accountBtn" href="https://pricealerts.web.app/accont">
 				${localStorage.userName || "حسابي"}
 				<img src="${UserImage}" alt="img" style="width: auto">
-			 </a>`;
+			  </a>`;
 }
 
 /* 
-
-<a  id="signOutLink" style="cursor:pointer" href="https://pricealerts.web.app/signin" >
-	تسجبل الخروج
-	<img src="/imgs/web/signout-svgrepo-com.svg" alt="">
-</a>
+	<a id="signOutLink" style="cursor:pointer" href="https://pricealerts.web.app/signin">
+		تسجبل الخروج
+		<img src="/imgs/web/signout-svgrepo-com.svg" alt="">
+	</a>
 */
+
 ///////////////////////////////////////////////////////////////
 
 ///////////////////////////////////////////////////////////////
@@ -29,9 +29,8 @@ if (localStorage.base64Pctr) {
 
 //nta3 navbar saide bar
 
-
 const sidebar = document.createElement("div");
-//sidebar.id = 'sidebar';   #1c274c
+//sidebar.id = 'sidebar'; #aec1ff
 sidebar.className = "sidebar";
 sidebar.innerHTML = `<!-- Sidebar (LEFT) -->
 			<h3>القائمة</h3>
@@ -41,10 +40,9 @@ sidebar.innerHTML = `<!-- Sidebar (LEFT) -->
 			<a href="https://pricealerts.web.app/otherPage/about.html">
 				من نحن
             	<img src="/imgs/web/info-circle-svgrepo-com.svg" alt="inf"></a>
-
-		<!--
-        	<a href="#">المنتجات</a>
-			<a href="#">الخدمات</a> 
+			<!--
+				<a href="#">المنتجات</a>
+				<a href="#">الخدمات</a>
              -->
 			
 			<a href="https://pricealerts.web.app/otherPage/privacy.html">
@@ -56,12 +54,12 @@ sidebar.innerHTML = `<!-- Sidebar (LEFT) -->
 				 <a href="https://pricealerts.web.app/ai">
 			التحليل باستخدام AI
 			<img src="/imgs/web/ai-svgrepo-com.svg" alt=""></a>
-        		${enteEsc}${accont}
-			
-`;
+        		${enteEsc}${accont}`;
 
 document.body.prepend(sidebar);
 
+let brdrImg = "";
+if (localStorage.py) brdrImg = "gradient-border-box";
 const navbar = document.createElement("nav");
 navbar.innerHTML = `
 <!-- Overlay -->
@@ -70,9 +68,12 @@ navbar.innerHTML = `
 
 		<!-- Navbar -->
 		<div class="navbar">
-			<a href="https://pricealerts.web.app" style= "height: 100%; display: flex; align-items: center;">
-				<img id="imgNavbar" class="imgNavbar" src="${UserImage}" alt="">
-			</a>
+		<!-- صندوق بإطار ثابت -->
+  			<div class="${brdrImg}">
+				<a href="https://pricealerts.web.app" style= "height: 100%; display: flex; align-items: center;">
+					<img id="imgNavbar" class="imgNavbar" src="${UserImage}" alt="">
+				</a>
+			 </div>
 			<div>
 			<h1 class="hTitel">
 				منبه الأسعار 
@@ -105,4 +106,3 @@ overlay.onclick = () => {
 	sidebar.classList.remove("open");
 	overlay.classList.remove("show");
 };
-

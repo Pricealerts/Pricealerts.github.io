@@ -1,9 +1,8 @@
 gebi("setAlertButton").addEventListener("click", async () => {
-	if(localStorage.notpy) return gebi("toPymnt").classList.remove("n");
+	if (localStorage.py == false) return gebi("toPymnt").classList.remove("n");
 	const isTelegramAlert = alertTypeTelegramCheckbox.checked;
 	const isBrowserAlert = alertTypeBrowserCheckbox.checked;
 	const prc = currentPriceDisplay.textContent.trim();
-
 	if (!isTelegramAlert && !isBrowserAlert) {
 		alertStatus.textContent =
 			"الرجاء اختيار نوع واحد على الأقل من التنبيهات (تيليجرام أو التطبيق).";
@@ -101,9 +100,6 @@ gebi("setAlertButton").addEventListener("click", async () => {
 
 // دالة لتعيين/حذف التنبيهات على  farebase
 async function manageAlertOnFirebase(action, alertData = null) {
-	console.log("alertData is :");
-	console.log(alertData);
-
 	let data = {};
 	const id = alertData.id;
 	if (!alertData.nAfch) {
@@ -154,7 +150,7 @@ async function manageAlertOnFirebase(action, alertData = null) {
 		return true;
 	} else if (data.status == "notPaid") {
 		geb("toPymnt").classList.remove("n");
-		localStorage.notpy = true;
+		localStorage.py = false;
 		/* alertStatus.textContent =
 			"انتهت صلاحية الإشتراك في النسخة المجانية عليك الإشتراك في النسخة المدفوعة لمواصلة العملية";
 		alertStatus.style.color = "red"; */

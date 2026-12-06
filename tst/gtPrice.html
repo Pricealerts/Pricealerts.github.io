@@ -1,4 +1,66 @@
-<!DOCTYPE html><html><head><link rel="shortcut icon" href="//ssl.gstatic.com/docs/script/images/favicon.ico"><title>Fout</title>
-<style type="text/css" nonce="HqGO9xuieVxY3Gu03HGiMw">
-body {background-color: #fff; margin: 0; padding: 0;}.errorMessage {font-family: Arial,sans-serif; font-size: 12pt; font-weight: bold; line-height: 150%; padding-top: 25px;}</style></head><body style="margin:20px"><div>
-    <img alt="Google Apps Script" src="//ssl.gstatic.com/docs/script/images/logo.png"></div><div style="text-align:center;font-family:monospace;max-width:600px">Scriptfunctie niet gevonden: doGet</div></body></html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<style>
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    min-height: 100vh;
+    background-color: #121212;
+    font-family: sans-serif;
+  }
+
+  /* الطريقة الأولى: إطار متدرج ثابت وحواف دائرية */
+  .gradient-border-box {
+    padding: 4px; /* يمثل سُمك الإطار */
+    border-radius: 16px; /* انسيابية الحواف */
+    background: linear-gradient(45deg, #ff007f, #ff8c00, #00e5ff, #8a2be2);
+  }
+
+  .inner-content {
+    background-color: #1e1e1e; /* لون خلفية الصندوق من الداخل */
+    color: white;
+    padding: 30px 40px;
+    border-radius: 12px; /* أقل من الإطار الخارجي بقليل لتناسق الانحناء */
+    text-align: center;
+  }
+
+  /* الطريقة الثانية: إطار متدرج متحرك بانسيابية */
+  .animated-border-box {
+    padding: 4px;
+    border-radius: 16px;
+    background: linear-gradient(45deg, #ff007f, #ff8c00, #00e5ff, #8a2be2, #ff007f);
+    background-size: 300% 300%;
+    animation: gradientFlow 4s ease infinite;
+  }
+
+  @keyframes gradientFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- صندوق بإطار ثابت -->
+  <div class="gradient-border-box">
+    <div class="inner-content">
+      <h3>إطار متدرج ثابت</h3>
+      <p>حواف دائرية وألوان انسيابية</p>
+    </div>
+  </div>
+
+  <!-- صندوق بإطار متحرك -->
+  <div class="animated-border-box">
+    <div class="inner-content">
+      <h3>إطار متدرج متحرك</h3>
+      <p>الألوان تتحرك بنعومة</p>
+    </div>
+  </div>
+
+</body>
+</html>
