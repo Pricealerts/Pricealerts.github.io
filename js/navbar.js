@@ -33,9 +33,10 @@ let addPyd = ""
 if (localStorage.py) {
 	brdrImg = "gradient-border-box";
 } else {
-	addPyd = `<a href="https://pricealerts.web.app/otherPage/privacy.html">
+	addPyd = `<a href="https://pricealerts.web.app/Payment">
            		 النسخة المدفوعة Pro
-				<img href="https://pricealerts.web.app/imgs/product-hunt-brands-solid-full.svg"></img></a>`
+				<img href="https://pricealerts.github.io/imgs/imgs/product-hunt-brands-solid-full.svg">
+				</a>`
 }
 const sidebar = document.createElement("div");
 //sidebar.id = 'sidebar'; #aec1ff
