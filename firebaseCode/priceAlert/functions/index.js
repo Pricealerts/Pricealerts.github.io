@@ -21,6 +21,7 @@ export const proxyRequestV2 = onRequest(
 			"https://pricealerts.github.io",
 			"https://hostsite-80e14.web.app",
 			"https://pricealerts.web.app",
+			"https://rqststocks-yg7soqqfkq-ew.a.run.app",
 			"http://127.0.0.1:4808",
 		];
 		if (allowedOrigins.includes(origin)) {

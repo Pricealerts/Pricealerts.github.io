@@ -194,4 +194,4 @@ export function dadiChatId() {
 	return process.env.DADI_CHAT_ID;
 }
 
-export { rtrnFn, gtCobon, sendTelegramMessage, dadiChatId };
+export { rtrnFn, sendTelegramMessage };

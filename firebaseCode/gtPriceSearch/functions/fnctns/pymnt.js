@@ -11,7 +11,7 @@ async function gtpymntDadi(data) {
 	try {
 		const c = await db.ref(`cbns/${cbn}/c`).get();
 		if (!c.exists()) return { statusMsge: false };
-		const compte=c.val()
+		const compte = c.val()
 		const msag = ` مرحبا عبدالهادي:  <br />
            صاحب هذا العنوان : <br />
 		  	${adrs}<br />
@@ -28,62 +28,34 @@ async function gtpymntDadi(data) {
 	}
 }
 async function ispyde(data) {
+	console.log('dkhl');
 	// رابط الاتصال بشبكة BNB Smart Chain (RPC مجاني وعام)
-	const BSC_RPC_URL = "https://binance.org";
+	const BSC_RPC_URL = "https://bsc-dataseed.bnbchain.org";
 	// العقد الذكي الرسمي لعملة USDT على شبكة BEP-20
 	const USDT_CONTRACT_ADDRESS = "0x55d398326f99059ff775485246999027b3197955";
 	// واجهة البرمجة المصغرة لقراءة حدث التحويل (Transfer Event)
-	const ERC20_ABI = [
-		"event Transfer(address indexed from, address indexed to, uint256 value)",
-	];
+	const ERC20_ABI = ["event Transfer(address indexed from, address indexed to, uint256 value)"];
 	// expectedReceiver هذا نتاع المحفظة
 	// expectedAmount  قيمة المبلغ المطلوب أو المتوقع استلامه من المستخدم بعملة USDT
 	const { txHash } = data;
 	const expectedReceiver = "0xed54425611a1262d6d594cecdb6de883ef6f9952";
 	// 1. التحقق من وجود المدخلات الأساسية
-	if (!txHash) {
-		throw new HttpsError(
-			"invalid-argument",
-			"يرجى إرسال txHash و expectedReceiver و expectedAmount.",
-		);
-	}
+	if (!txHash) throw new HttpsError("invalid-argument", "يرجى إرسال txHash و expectedReceiver و expectedAmount.");
 	// 1. التحقق من صحة المدخلات وطول الـ txHash
-	if (!txHash || !/^0x[a-fA-F0-9]{64}$/.test(txHash) || !expectedAmount) {
-		throw new HttpsError(
-			"invalid-argument",
-			"معرّف المعاملة أو المبلغ غير صحيح.",
-		);
-	}
-
+	if (!txHash || txHash.length != 66) throw new HttpsError("invalid-argument", "معرّف المعاملة أو المبلغ غير صحيح.",);
 	// 2. استخراج 16 حرفاً فقط لتقليل حجم التخزين في المسار (Path)
 	const shortId = txHash.slice(2, 18).toLowerCase();
-
 	const txRef = db.ref(`tx/${shortId}`);
 	try {
 		// 3. فحص سريع: هل المعاملة موجودة مسبقاً في Realtime Database؟
 		const snapshot = await txRef.once("value");
-		if (snapshot.exists()) {
-			return {
-				verified: false,
-				status: "already_used",
-			};
-		}
+		if (snapshot.exists()) return { verified: false, status: "already_used" };
 		const provider = new ethers.JsonRpcProvider(BSC_RPC_URL);
 		// 2. جلب إيصال المعاملة (Transaction Receipt) للتأكد من نجاحها
 		const receipt = await provider.getTransactionReceipt(txHash);
-		if (!receipt) {
-			return {
-				verified: false,
-				status: "pending_or_not_found",
-			};
-		}
+		if (!receipt) return { verified: false, status: "pending_or_not_found" };
 		// status === 1 تعني أن المعاملة نجحت على البلوك تشين
-		if (receipt.status !== 1) {
-			return {
-				verified: false,
-				status: "failed",
-			};
-		}
+		if (receipt.status !== 1) return { verified: false, status: "failed" };
 		// 1. جلب بيانات الكتلة (Block) باستخدام رقم الكتلة الموجود في الإيصال
 		const block = await provider.getBlock(receipt.blockNumber);
 		// البلوك تشين يخزن الوقت بالثواني،
@@ -151,25 +123,14 @@ async function ispyde(data) {
 			return Math.floor(Date.now() / 86400000);
 		});
 		// إذا لم يتم الالتزام بالعملية (committed === false)، فهذا يعني أن طلباً آخر سبقها بلحظة
-		if (!txResult.committed) {
-			return {
-				verified: false,
-				status: "already_used",
-			};
-		}
+		if (!txResult.committed) return { verified: false, status: "already_used" };
 		if (transferVerified) {
-			pymntMsge(request.data);
-			const FIREBASE_URL =
-				"https://europe-west1-pricealert-31787.cloudfunctions.net/proxyRequestV2";
-			const data2 = {
-				// nta3 li rah ysjl
-				action: "chngdyli",
-				uid: data.uid,
-				dyAdd: tipAbonmt,
-				brPrft,
-			};
-
-			const response = await axios.post(FIREBASE_URL, data2);
+			//pymntMsge(request.data);
+			const FIREBASE_URL = "https://proxyrequestv2-zzdsz5x2ea-ew.a.run.app";
+			const data2 = { action: "chngdyli", uid: data.uid, dyAdd: tipAbonmt, orgn: "appsScriptDadi" };// nta3 li rah ysjl
+			const rslt = await axios.post(FIREBASE_URL, data2);
+			const response = rslt.data;
+			console.log('response is:', JSON.stringify(response));
 			if (response.okRspns) {
 				if (discount != 1) {
 					cmpt += actualAmount * bnft; //bonifis, profits  ارباح صاب الكوبون
@@ -207,13 +168,15 @@ async function ispyde(data) {
 		console.error("Blockchain Verification Error:", error);
 		throw new HttpsError(
 			"internal",
-			"حدث خطأ أثناء الاتصال بشبكة البلوك تشين.",
+			"حدث خطأ في ispyde.",
 		);
 	}
 }
 
 async function vrfUsdtTr(data) {
 	try {
+		console.log('rah vrfUsdtTr');
+
 		db ||= getDatabase();
 		if (data.how === "norml") return await ispyde(data);
 		const cobon = await db.ref(`cbns/${data.cbn}`).get();
@@ -229,7 +192,7 @@ async function vrfUsdtTr(data) {
 		console.error("Blockchain Verification Error:", error);
 		throw new HttpsError(
 			"internal",
-			"حدث خطأ أثناء الاتصال بشبكة البلوك تشين.",
+			"حدث خطأ vrfUsdtTr.",
 		);
 	}
 }
@@ -265,3 +228,10 @@ async function ctCbn(data) {
 	}
 }
 export { gtpymntDadi, vrfUsdtTr, cnfrmCbn, ctCbn };
+
+
+
+
+
+
+

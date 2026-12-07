@@ -3,14 +3,9 @@ let how = "norml";
 function gebi(pr) {
 	return document.getElementById(pr);
 }
-
 //const gtCbn = () => localStorage.cbn && (gebi("gtOfCmpt").style.display = "block");
-// éida kan localStorage.cbn mwjod ynfd l2amr
-
 let onCmpt = false;
-
 const gtCbn = () => {
-	console.log('fffff');
 	if (!localStorage.uid) {
 		let n = 6;
 		const r = setInterval(() => {
@@ -26,15 +21,13 @@ const gtCbn = () => {
 			}
 		}, 1000);
 	}
-
 	if (!localStorage.cbn) return false;
 	how = "onBns";
 	gebi("gtOfCmpt").style.display = "block";
 	gebi("gtOfCmpt").addEventListener("click", () => {
 		onCmpt = true;
-		const bnfs = localStorage.bnfs * 0.8 || 2.5;
-		gebi("cntnr").innerHTML = `
-		إختر نوع الإشتراك : <br />
+		const bnfs = localStorage.bnfs * 0.8 || 1;
+		gebi("cntnr").innerHTML = `	إختر نوع الإشتراك : <br />
 		<div id="choseAbonm" class="radio-group">
 			<label class="radio-card">
 				<input type="radio" name="option" value="2.5" checked />
@@ -62,13 +55,13 @@ gebi("sndMsg").addEventListener("click", async () => {
 	let responsP = gebi("respns");
 	const option = document.querySelector('input[name="option"]:checked').value;
 	const idTransaction = gebi("idTrnsctn").value;
-	setTimeout(() => {
-		responsP.innerHTML = "";
-	}, 5000);
 	if (idTransaction.length == 0 && !onCmpt) {
 		responsP.innerHTML = "خانة (TXID / TxHash)  فارغة يرجى ملأها";
 		return false;
 	}
+	responsP.style.color = '#555'
+	responsP.innerHTML = 'جاري الإرسال ...'
+	setTimeout(() => { responsP.innerHTML = "" }, 5000);
 	const cbn = gebi("inptCobon")?.value.trim().toUpperCase() || false;
 	const data = {
 		uid: userId,
@@ -80,7 +73,10 @@ gebi("sndMsg").addEventListener("click", async () => {
 	try {
 		const bdy = { action: "vrfUsdtTr", smbl: data };
 		const rslt = await ftch(bdy);
-		if (rslt.status == "success") {
+		responsP.color = 'red'
+		if (rslt.verified) {
+			console.log("rak ghaya");
+			
 			localStorage.py = true;
 			gebi("isPyd").style.display = "flex";
 			gebi("cbnAfch").innerHTML = rslt.cobone;
@@ -134,8 +130,8 @@ async function cnfrmCode() {
 	}, 5000);
 }
 
-async function ftch(bdy) {
-	const url = "https://rqststocks-wgqzo7cltq-ew.a.run.app";
+async function ftch(bdy) {//https://rqststocks-yg7soqqfkq-ew.a.run.app
+	const url = "https://rqststocks-yg7soqqfkq-ew.a.run.app";
 	const response = await fetch(url, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },

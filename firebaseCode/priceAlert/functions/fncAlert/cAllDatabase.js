@@ -194,6 +194,7 @@ async function addOfCnt(chSnd) {
 }
 
 async function chngdyli(data) {
+	console.log('rah chngdyli');
 	const callDb = db.ref(`users/${data.uid}`);
 	const user = await callDb.get();
 	if (!user.exists()) return { okRspns: false };
