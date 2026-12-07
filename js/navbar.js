@@ -35,7 +35,7 @@ if (localStorage.py) {
 } else {
 	addPyd = `<a href="https://pricealerts.web.app/Payment">
            		 النسخة المدفوعة Pro
-				<img href="https://pricealerts.github.io/imgs/imgs/product-hunt-brands-solid-full.svg">
+				<img src="/imgs/pyd.svg" alt="inf">
 				</a>`
 }
 const sidebar = document.createElement("div");

@@ -13,7 +13,8 @@ const gtCbn = () => {
 	console.log('fffff');
 	if (!localStorage.uid) {
 		let n = 6;
-		const r = setInterval(() => {n--
+		const r = setInterval(() => {
+			n--
 			gebi("pirantCntynr").innerHTML = `<p style="font-size: 30px;text-align: center;"> 
 				لم تقم بتسجيل الدخول سيتم توجيهك إليه بعد 
 				<span style="color: #109a6c;font-weight: bold;">${n}</span>
@@ -57,8 +58,7 @@ const gtCbn = () => {
 gtCbn();
 const userId = localStorage.uid;
 let emailUser;
-gebi("sndMsg").addEventListener("click", sndMsgs);
-async function sndMsgs() {
+gebi("sndMsg").addEventListener("click", async () => {
 	let responsP = gebi("respns");
 	const option = document.querySelector('input[name="option"]:checked').value;
 	const idTransaction = gebi("idTrnsctn").value;
@@ -106,7 +106,7 @@ async function sndMsgs() {
 		console.error("حدث خطأ " + error);
 		responsP.innerHTML = "لم يتم ارسال الرسالة يرجى إعادة المحاولة";
 	}
-}
+})
 
 const inptCobon = gebi("inptCobon");
 

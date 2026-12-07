@@ -119,6 +119,7 @@ body {
 }
 .sidebar a img {
 	width: 20px;
+	border-radius: 50%;
 }
 /* Overlay */
 .overlay {
