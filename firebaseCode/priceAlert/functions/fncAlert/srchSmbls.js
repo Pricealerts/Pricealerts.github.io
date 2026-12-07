@@ -157,7 +157,7 @@ async function checkAndSendAlerts() {
 				action: "dltAlrt",
 				tId: telegramChatId,
 				id: id,
-				//	alrtOk: true,
+				alrtOk: true,
 			};
 			promises.push(cAllDatabase(dlt));
 			promises.push(sendTelegramMessage(rglrChatId, message));
