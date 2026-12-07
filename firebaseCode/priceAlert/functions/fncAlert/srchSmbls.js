@@ -43,10 +43,7 @@ async function getCandles(symbolsMap) {
 			"5m", //config.interval,
 			1, //config.limit
 		).catch(err => {
-			console.error(
-				`❌ Error fetching ${symbol} from ${config.exchangeId} err is  :`,
-			);
-			console.error(err);
+			console.error(`Error ${symbol} from ${config.exchangeId} err is :`,);
 			return null;
 		});
 	});
@@ -116,7 +113,7 @@ async function checkAndSendAlerts() {
 		const {
 			e: exchangeId,
 			s,
-			s2 :symbol= s,
+			s2: symbol = s,
 			t: targetPrice,
 			c: alertCondition,
 			tid: telegramChatId,
@@ -147,11 +144,9 @@ async function checkAndSendAlerts() {
 		${EXCHANGES_CONFIG[exchangeId].name}. قد تكون حدود API أو عدم توفر البيانات.`)} */
 
 		if (triggeredByHistoricalPrice) {
-			const message = `🔔 تنبيه سعر ${
-				EXCHANGES_CONFIG[exchangeId].name
-			}!<b>${symbol}</b> بلغت <b>${actualTriggerPrice}</b> (الشرط: السعر ${
-				alertCondition === "l" ? "أقل من أو يساوي" : "أعلى من أو يساوي"
-			} ${targetPrice})`;
+			const message = `🔔 تنبيه سعر ${EXCHANGES_CONFIG[exchangeId].name
+				}!<b>${symbol}</b> بلغت <b>${actualTriggerPrice}</b> (الشرط: السعر ${alertCondition === "l" ? "أقل من أو يساوي" : "أعلى من أو يساوي"
+				} ${targetPrice})`;
 
 			const dlt = {
 				action: "dltAlrt",
@@ -202,7 +197,6 @@ async function fetchCandlestickData(exchangeId, symbol, interval, limit) {
 		const apiUrl = gtapiUrl(exchangeId, symbol, mappedInterval, limit);
 		const axs = await axios.get(...apiUrl);
 		datas = axs.data;
-
 		let candles = [];
 		if (exchangeId === "binance") {
 			candles = datas.map(exchange.parseCandle);
@@ -334,7 +328,6 @@ async function chngOfDb(promises) {
  */
 async function sendTelegramMessage(chatId, messageText) {
 	const token = getBotToken();
-
 	let rspns = {};
 	const TELEGRAM_API_URL = `https://api.telegram.org/bot${token}/sendMessage`;
 	let payload = {
