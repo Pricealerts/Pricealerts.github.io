@@ -28,7 +28,15 @@ if (localStorage.base64Pctr) {
 ///////////////////////////////////////////////////////////////
 
 //nta3 navbar saide bar
-
+let brdrImg = "";
+let addPyd = ""
+if (localStorage.py) {
+	brdrImg = "gradient-border-box";
+} else {
+	addPyd = `<a href="https://pricealerts.web.app/otherPage/privacy.html">
+           		 النسخة المدفوعة Pro
+				<img href="https://pricealerts.web.app/imgs/product-hunt-brands-solid-full.svg"></img></a>`
+}
 const sidebar = document.createElement("div");
 //sidebar.id = 'sidebar'; #aec1ff
 sidebar.className = "sidebar";
@@ -54,12 +62,13 @@ sidebar.innerHTML = `<!-- Sidebar (LEFT) -->
 				 <a href="https://pricealerts.web.app/ai">
 			التحليل باستخدام AI
 			<img src="/imgs/web/ai-svgrepo-com.svg" alt=""></a>
+				${addPyd}
         		${enteEsc}${accont}`;
 
 document.body.prepend(sidebar);
 
-let brdrImg = "";
-if (localStorage.py) brdrImg = "gradient-border-box";
+
+
 const navbar = document.createElement("nav");
 navbar.innerHTML = `
 <!-- Overlay -->

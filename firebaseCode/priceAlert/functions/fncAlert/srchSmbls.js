@@ -117,8 +117,7 @@ async function checkAndSendAlerts() {
 			t: targetPrice,
 			c: alertCondition,
 			tid: telegramChatId,
-			i: id,
-			//mt: meta,
+			i: id,//mt: meta,
 			f: factorPric,
 		} = allAlerts[k];
 		const candles = rsltcandles[symbol];
