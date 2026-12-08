@@ -28,14 +28,18 @@ if (localStorage.base64Pctr) {
 ///////////////////////////////////////////////////////////////
 
 //nta3 navbar saide bar
+const toDy = Math.floor(Date.now() / 86400000); //n7sbo lyam
+const tdy2 = Number(toDy.toString().slice(1));  // ngl3o r9m lawal
+let py = false;
 let brdrImg = "";
 let addPyd = ""
-if (localStorage.py) {
+if (localStorage.df > tdy2) {
 	brdrImg = "gradient-border-box";
+	localStorage.py = true;
 } else {
 	addPyd = `<a href="https://pricealerts.web.app/Payment">
            		 النسخة المدفوعة Pro
-				<img src="/imgs/pyd.svg" alt="inf">
+					<img src="/imgs/pyd.svg" alt="inf">
 				</a>`
 }
 const sidebar = document.createElement("div");
@@ -45,7 +49,8 @@ sidebar.innerHTML = `<!-- Sidebar (LEFT) -->
 			<h3>القائمة</h3>
 			<a href="https://pricealerts.web.app/">
 				الرئيسية
-				<img src="/imgs/web/home-alt-1-svgrepo-com.svg" alt="home"></a>
+				<img src="https://Pricealerts.github.io/imgs/web/home-alt-1-svgrepo-com.svg" 
+					alt="home"></a>
 			<a href="https://pricealerts.web.app/otherPage/about.html">
 				من نحن
             	<img src="/imgs/web/info-circle-svgrepo-com.svg" alt="inf"></a>
@@ -74,8 +79,6 @@ const navbar = document.createElement("nav");
 navbar.innerHTML = `
 <!-- Overlay -->
 		<div id="overlay" class="overlay"></div>
-		
-
 		<!-- Navbar -->
 		<div class="navbar">
 		<!-- صندوق بإطار ثابت -->

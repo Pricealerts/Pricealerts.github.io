@@ -109,10 +109,8 @@ async function ftch(bdy) {
 
 async function updateUserData(user, isNewUser) {
 	try {
-		const uid = user.uid;
-		let idf = uid.slice(0, 10); // id finale
+		const uid = user.uid; let idf = uid.slice(0, 10); // id finale
 		let imgUrl;
-
 		if (isNewUser) {
 			const lUid = await lngthUid(uid); //length uid
 			if (lUid) {
@@ -131,7 +129,6 @@ async function updateUserData(user, isNewUser) {
 				const iUid = indId + 6;
 				idf = imgUrlEID.substring(iUid, imgUrlEID.lngth) || idf;
 			}
-
 			const userRef = ref(db, "users/" + idf);
 			const snp = await get(userRef); //snapshot
 			let usrVl;
@@ -149,6 +146,9 @@ async function updateUserData(user, isNewUser) {
 				localStorage.setItem(key, formattedValue);
 			}
 			if (indId > -1) imgUrl = imgUrlEID.substring(0, indId) || imgUrlEID;
+			
+			
+
 			if (usrVl.cbn) {
 				const bdy = { action: "ctCbn", smbl: { cbn: usrVl.cbn } };
 				const cobnDt = await ftch(bdy);
@@ -181,7 +181,7 @@ async function updateUserData(user, isNewUser) {
 			}
 		}
 		let drction = '../accont';
-		if(localStorage.inPyd) drction = "../Payment"
+		if (localStorage.inPyd) drction = "../Payment"
 		window.location.href = drction;
 	} catch (error) {
 		console.log("error updateUsrData is : " + error);

@@ -76,7 +76,6 @@ gebi("sndMsg").addEventListener("click", async () => {
 		responsP.color = 'red'
 		if (rslt.verified) {
 			console.log("rak ghaya");
-			
 			localStorage.py = true;
 			gebi("isPyd").style.display = "flex";
 			gebi("cbnAfch").innerHTML = rslt.cobone;
