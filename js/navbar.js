@@ -30,17 +30,15 @@ if (localStorage.base64Pctr) {
 //nta3 navbar saide bar
 const toDy = Math.floor(Date.now() / 86400000); //n7sbo lyam
 const tdy2 = Number(toDy.toString().slice(1));  // ngl3o r9m lawal
-let py = false;
-let brdrImg = "";
-let addPyd = ""
-if (localStorage.df > tdy2) {
+let brdrImg = ""; let addPyd = ""; let py = localStorage.df;
+if (py && py > tdy2) {
 	brdrImg = "gradient-border-box";
-	localStorage.py = true;
+	py = true;
 } else {
-	addPyd = `<a href="https://pricealerts.web.app/Payment">
-           		 النسخة المدفوعة Pro
+	addPyd = `<a href="https://pricealerts.web.app/Payment"> النسخة المدفوعة Pro
 					<img src="/imgs/pyd.svg" alt="inf">
-				</a>`
+				</a>`;
+	py = false
 }
 const sidebar = document.createElement("div");
 //sidebar.id = 'sidebar'; #aec1ff

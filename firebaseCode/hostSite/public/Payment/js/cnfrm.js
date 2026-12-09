@@ -1,4 +1,4 @@
-const cobon = gebi("inptCobon");
+const inptCobon = gebi("inptCobon");
 let how = "norml";
 function gebi(pr) {
 	return document.getElementById(pr);
@@ -22,8 +22,10 @@ const gtCbn = () => {
 		}, 1000);
 	}
 	if (!localStorage.cbn) return false;
+	const cmp = localStorage.cmpt;
+	if (cmp && cmp> 2.5) gebi("gtOfCmpt").style.display = "block";
 	how = "onBns";
-	gebi("gtOfCmpt").style.display = "block";
+
 	gebi("gtOfCmpt").addEventListener("click", () => {
 		onCmpt = true;
 		const bnfs = localStorage.bnfs * 0.8 || 1;
@@ -62,7 +64,7 @@ gebi("sndMsg").addEventListener("click", async () => {
 	responsP.style.color = '#555'
 	responsP.innerHTML = 'جاري الإرسال ...'
 	setTimeout(() => { responsP.innerHTML = "" }, 5000);
-	const cbn = gebi("inptCobon")?.value.trim().toUpperCase() || false;
+	const cbn = inptCobon?.value.trim().toUpperCase() || false;
 	const data = {
 		uid: userId,
 		option,
@@ -103,11 +105,9 @@ gebi("sndMsg").addEventListener("click", async () => {
 	}
 })
 
-const inptCobon = gebi("inptCobon");
-
 async function cnfrmCode() {
 	const cbnRspns = gebi("cbnRspns");
-	const bdy = { action: "cnfrmCbn", smbl: { cbnVal: inptCobon.value } };
+	const bdy = { action: "cnfrmCbn", smbl: { cbnVal: gebi('inptCod').value } };
 	const rslt = await ftch(bdy);
 	try {
 		if (rslt.statusMsge == "ok") {

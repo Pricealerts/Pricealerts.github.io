@@ -146,8 +146,8 @@ async function updateUserData(user, isNewUser) {
 				localStorage.setItem(key, formattedValue);
 			}
 			if (indId > -1) imgUrl = imgUrlEID.substring(0, indId) || imgUrlEID;
-			
-			
+
+
 
 			if (usrVl.cbn) {
 				const bdy = { action: "ctCbn", smbl: { cbn: usrVl.cbn } };
@@ -181,7 +181,10 @@ async function updateUserData(user, isNewUser) {
 			}
 		}
 		let drction = '../accont';
-		if (localStorage.inPyd) drction = "../Payment"
+		if (localStorage.inPyd) {
+			drction = "../Payment";
+			localStorage.removeItem('inPyd')
+		}
 		window.location.href = drction;
 	} catch (error) {
 		console.log("error updateUsrData is : " + error);

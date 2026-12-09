@@ -19,7 +19,7 @@ const oldUsrNm = localStorage.userName;
 onAuthStateChanged(auth, async user => {
 	if (user) {
 		userBr = user;
-		
+
 	} else {
 		window.location.href = "/signin";
 	}
@@ -89,8 +89,8 @@ gebi("formSave").addEventListener("submit", async e => {
 	}
 	if (
 		gebi("chtId1").value.length +
-			gebi("chtId2").value.length +
-			gebi("chtId3").value.length ==
+		gebi("chtId2").value.length +
+		gebi("chtId3").value.length ==
 		0
 	) {
 		gebi("rspns").innerText = "  لم تسجل أي chat Id ";
@@ -118,10 +118,10 @@ gebi("formSave").addEventListener("submit", async e => {
 		const photoURL = await getDownloadURL(fileRef);
 		console.log('photoURL is :');
 		console.log(photoURL);
-		
+
 		const urlPlusId = photoURL + "usrId-" + shrtUid;
 		// تحديث Firebase Auth
-		await updateProfile(userBr, {photoURL: urlPlusId });
+		await updateProfile(userBr, { photoURL: urlPlusId });
 		console.log("تم تغيير الصورة بنجاح ✅");
 		//bodySet.uP = "fs";
 		localStorage.base64Pctr = file; //  base64
@@ -140,7 +140,7 @@ gebi("formSave").addEventListener("submit", async e => {
 			gebi("rspns").style.color = "green";
 			setTimeout(() => {
 				gebi("rspns").innerText = "";
-				
+
 				window.location.href = "https://pricealerts.web.app";
 			}, 3000);
 		}
@@ -172,27 +172,23 @@ function base64ToBlob(base64) {
 //Object.assign() y3tik wach kayn wtdkhl fih fi nfs lw9t  ktr mn 1 var
 gtCbn();
 async function gtCbn() {
+	let cmpt = '0', bnfs = '0', cobn = '( ليس لديك كوبون )',
+		btn = "";
 	if (localStorage.cbn) {
 		const bdy = { action: "ctCbn", smbl: { cbn: localStorage.cbn } };
 		const cobnDt = await ftch(bdy);
 		if (cobnDt.statusMsge) {
-			const { c: cmpt, b: bnfs } = cobnDt.valu;
-			const { cbn: cobn } = Object.assign(localStorage, { cmpt, bnfs });
-			gebi("cbn").innerHTML = `	<br /><br />
-				<div id="cbn">
-						الكوبون الخاص بك هو :  <span>${cobn}</span> <br>
-				نسبة أرباحك من كل إشتراك هو : <span>%${bnfs}</span> <br>
-				حسابك هو :  <span>${cmpt} $</span> <br>
-				<button id="dmndSld">استلام الأرباح</button>
-				</div>
-				معرّفات دردشة التيليجرام (Chat ID) : الخاص بك
-				<br />
-		`;
-			gebi("dmndSld").addEventListener("click", () => {
-				gebi("isPyd").style.display = "flex";
-			});
+			({ c: cmpt, b: bnfs } = cobnDt.valu);
+			({ cbn: cobn } = Object.assign(localStorage, { cmpt, bnfs }));
+			btn = `<button id="dmndSld" 
+				onclick="gebi('isPyd').style.display = 'flex';">
+				استلام الأرباح</button>`;
 		}
 	}
+	gebi("cbn").innerHTML = `	الكوبون الخاص بك هو :  <span>${cobn}</span> <br>
+				نسبة أرباحك من كل إشتراك هو : <span>% ${bnfs * 100}</span> <br>
+				حسابك هو :  <span>$ ${cmpt}</span> <br>
+				${btn}`;
 }
 
 async function ftch(bdy) {
@@ -254,8 +250,21 @@ function valInpts() {
 		gebi("chtId3").value
 	);
 }
+let dd1 = "abdou1";
+let dd2 = "abdou2";
 
+const dd3 = {
+	dd1: "oussama1",
+	dd2: "oussama2"
+};
 
+if (true) {
+	// الأقواس الدائرية الخارجية ضرورية هنا لتجنب خطأ الـ Syntax
+	({ dd1, dd2 } = dd3);
+}
+
+console.log(dd1); // المخرج: oussama1
+console.log(dd2); // المخرج: oussama2
 /* 
 
 https://firebasestorage.googleapis.com/v0/b/pricealert-31787.firebasestorage.app/o/avatars%2FbDvK5?alt=media&token=0940ebf7-392d-49b9-b469-5812c2fefd95
