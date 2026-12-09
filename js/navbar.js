@@ -1,21 +1,22 @@
 let UserImage = localStorage.base64Pctr || "/imgs/web/apple-touch-icon.png";
 let accont = "";
-
-let enteEsc = `<a id="signOutLink" style="cursor:pointer" href="https://pricealerts.web.app/signin" >
+const sit = "https://pricealerts.web.app"
+const sit2 = 'https://pricealerts.github.io';
+let enteEsc = `<a id="signOutLink" style="cursor:pointer" href="${sit}/signin" >
         			تسجيل الدخول
- 					<img src="/imgs/web/signin-svgrepo-com.svg" alt="">
+ 					<img src="${sit2}/imgs/web/signin-svgrepo-com.svg" alt="">
 				</a> `;
 
 if (localStorage.base64Pctr) {
 	enteEsc = ``;
-	accont = `<a id="accountLink" class="accountBtn" href="https://pricealerts.web.app/accont">
+	accont = `<a id="accountLink" class="accountBtn" href="${sit}/accont">
 				${localStorage.userName || "حسابي"}
 				<img src="${UserImage}" alt="img" style="width: auto">
 			  </a>`;
 }
 
 /* 
-	<a id="signOutLink" style="cursor:pointer" href="https://pricealerts.web.app/signin">
+	<a id="signOutLink" style="cursor:pointer" href="${sit}/signin">
 		تسجبل الخروج
 		<img src="/imgs/web/signout-svgrepo-com.svg" alt="">
 	</a>
@@ -35,37 +36,34 @@ if (py && py > tdy2) {
 	brdrImg = "gradient-border-box";
 	py = true;
 } else {
-	addPyd = `<a href="https://pricealerts.web.app/Payment"> النسخة المدفوعة Pro
-					<img src="/imgs/pyd.svg" alt="inf">
+	addPyd = `<a href="${sit}/Payment"> النسخة المدفوعة Pro
+					<img src="${sit2}/imgs/pyd.svg" alt="inf">
 				</a>`;
 	py = false
 }
 const sidebar = document.createElement("div");
 //sidebar.id = 'sidebar'; #aec1ff
 sidebar.className = "sidebar";
+
 sidebar.innerHTML = `<!-- Sidebar (LEFT) -->
 			<h3>القائمة</h3>
-			<a href="https://pricealerts.web.app/">
+			<a href="${sit}/">
 				الرئيسية
-				<img src="https://Pricealerts.github.io/imgs/web/home-alt-1-svgrepo-com.svg" 
+				<img src="${sit2}/imgs/web/home-alt-1-svgrepo-com.svg" 
 					alt="home"></a>
-			<a href="https://pricealerts.web.app/otherPage/about.html">
-				من نحن
-            	<img src="/imgs/web/info-circle-svgrepo-com.svg" alt="inf"></a>
-			<!--
-				<a href="#">المنتجات</a>
-				<a href="#">الخدمات</a>
-             -->
-			
-			<a href="https://pricealerts.web.app/otherPage/privacy.html">
+			<a href="${sit}/otherPage/about.html">	من نحن
+            	<img src="${sit2}/imgs/web/info-circle-svgrepo-com.svg" alt="inf"></a>
+			<!-- <a href="#">المنتجات</a>
+				<a href="#">الخدمات</a> -->
+			<a href="${sit}/otherPage/privacy.html">
            		سياسة الخصوصية
-				<img src="/imgs/web/privacy-svgrepo-com.svg" alt=""></a>
-			<a href="https://pricealerts.web.app/otherPage/contact.html">
+				<img src="${sit2}/imgs/web/privacy-svgrepo-com.svg" alt=""></a>
+			<a href="${sit}/otherPage/contact.html">
             اتصل بنا
-				<img src="/imgs/web/mail-svgrepo-com.svg" alt="home"></a>
-				 <a href="https://pricealerts.web.app/ai">
+				<img src="${sit2}/imgs/web/mail-svgrepo-com.svg" alt="home"></a>
+				 <a href="${sit}app/ai">
 			التحليل باستخدام AI
-			<img src="/imgs/web/ai-svgrepo-com.svg" alt=""></a>
+			<img src="${sit2}/imgs/web/ai-svgrepo-com.svg" alt=""></a>
 				${addPyd}
         		${enteEsc}${accont}`;
 
@@ -81,7 +79,7 @@ navbar.innerHTML = `
 		<div class="navbar">
 		<!-- صندوق بإطار ثابت -->
   			<div class="${brdrImg}">
-				<a href="https://pricealerts.web.app" style= "height: 100%; display: flex; align-items: center;">
+				<a href="${sit}" style= "height: 100%; display: flex; align-items: center;">
 					<img id="imgNavbar" class="imgNavbar" src="${UserImage}" alt="">
 				</a>
 			 </div>
@@ -96,23 +94,17 @@ navbar.innerHTML = `
 			<div class="nav-title">
                 <button class="menu-btn" id="openSidebar">☰</button>
 			</div>
-		</div>
-
-
-`;
+		</div>`;
 //document.body.prepend(navbar)
 document.querySelector(".pirantCntynr").prepend(navbar);
-
 /* nta3 navbar */
 //const sidebar = document.getElementById("sidebar");
 const overlay = document.getElementById("overlay");
 const openBtn = document.getElementById("openSidebar");
-
 openBtn.onclick = () => {
 	sidebar.classList.add("open");
 	overlay.classList.add("show");
 };
-
 overlay.onclick = () => {
 	sidebar.classList.remove("open");
 	overlay.classList.remove("show");

@@ -110,8 +110,6 @@ body {
 	box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
 }
 
-
-
 /* تنسيق البريد الإلكتروني */
 .user-email {
 	font-size: 16px; /* حجم خط أصغر */
@@ -146,10 +144,10 @@ body {
 /* تنسيق الاسم */
 .user-name {
 	text-align: center !important;
-    width: fit-content !important;
-    padding: 7px !important;
-    font-size: 2em !important;
-    margin-top: 0px !important;
+	width: fit-content !important;
+	padding: 7px !important;
+	font-size: 2em !important;
+	margin-top: 0px !important;
 }
 select:focus,
 input[type="number"]:focus,
@@ -193,10 +191,10 @@ input[type="text"]:focus {
 }
 @media (max-width: 768px) {
 	.profile-container {
-		width: 100%;
+		padding: 10px;
 	}
 	.chatIds {
-		width: 93%;
+		font-size: 15px;
 	}
 	.password-box .eye {
 		left: 15px;

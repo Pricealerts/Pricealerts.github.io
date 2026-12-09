@@ -1,120 +1,74 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>تم الاشتراك بنجاح</title>
-  <!-- استدعاء خط عربي أنيق من Google Fonts -->
-  <link href="https://googleapis.com" rel="stylesheet">
-  
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Cairo', sans-serif;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التنقل بين العناصر مع النقاط</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
-    body {
-      background-color: #f0f4f8;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      padding: 20px;
-    }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+        }
 
-    .card {
-      background-color: #ffffff;
-      border-radius: 16px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-      max-width: 400px;
-      width: 100%;
-      padding: 40px 30px;
-      text-align: center;
-      animation: popIn 0.5s ease-out;
-    }
+        
 
-    /* حركة ظهور البطاقة بنعومة */
-    @keyframes popIn {
-      0% {
-        opacity: 0;
-        transform: scale(0.9);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
+        button {
+            flex: 1;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, opacity 0.2s;
+            background-color: #0d6efd;
+            color: white;
+        }
 
-    .icon-circle {
-      width: 80px;
-      height: 80px;
-      background-color: #e6f9ed;
-      color: #10b981;
-      border-radius: 50%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin: 0 auto 20px;
-    }
-
-    .icon-circle svg {
-      width: 40px;
-      height: 40px;
-      stroke-width: 3;
-    }
-
-    .card h2 {
-      color: #1f2937;
-      font-size: 24px;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    .card p {
-      color: #6b7280;
-      font-size: 16px;
-      line-height: 1.6;
-      margin-bottom: 25px;
-    }
-
-    .btn {
-      display: inline-block;
-      background-color: #10b981;
-      color: #ffffff;
-      text-decoration: none;
-      padding: 12px 30px;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 600;
-      border: none;
-      cursor: pointer;
-      transition: background-color 0.3s ease, transform 0.2s ease;
-      width: 100%;
-    }
-
-    .btn:hover {
-      background-color: #059669;
-      transform: translateY(-2px);
-    }
-  </style>
+       
+    </style>
 </head>
 <body>
 
-  <div class="card">
-    <!-- أيقونة علامة الصح -->
-    <div class="icon-circle">
-      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://w3.org">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-      </svg>
+    <div class="main-container">
+        <!-- العناصر الداخلية الثلاثة -->
+        <div class="step-div active">
+            <h2>القسم الأول (Div 1)</h2>
+            <p>هذا هو محتوى العنصر الأول.</p>
+        </div>
+
+        <div class="step-div">
+            <h2>القسم الثاني (Div 2)</h2>
+            <p>هذا هو محتوى العنصر الثاني.</p>
+        </div>
+
+        <div class="step-div">
+            <h2>القسم الثالث (Div 3)</h2>
+            <p>هذا هو محتوى العنصر الثالث.</p>
+        </div>
+
+        <!-- نقاط التتبع (تتولد تلقائياً عبر JS) -->
+        <div class="dots-container" id="dotsContainer"></div>
+
+        <!-- أزرار التحكم -->
+        <div class="buttons-container">
+            <button id="prevBtn" class="bt" onclick="changeStep(-1)" disabled>السابق</button>
+            <button id="nextBtn" class="bt" onclick="changeStep(1)">التالي</button>
+        </div>
     </div>
 
-    <h2>تهانينا!</h2>
-    <p>تم الاشتراك بنجاح. يسعدنا انضمامك إلينا ونتمنى لك تجربة رائعة.</p>
-    
-    <button class="btn" onclick="window.location.href='#'">العودة للرئيسية</button>
-  </div>
+    <script>
+   
+    </script>
 
 </body>
 </html>

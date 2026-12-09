@@ -72,6 +72,14 @@ h2 {
 	.hTitel {
 		font-size: 1.5em;
 	}
+	.container{
+		padding: 10px;
+		
+	}
+	.step-div {
+		    padding: 20px 10px;
+			        font-size: 15px;
+	}
 }
 @media (max-width: 480px) {
 	.hTitel {
@@ -184,7 +192,6 @@ h2 {
 	margin: 10px 0;
 	background-color: #eee;
 	padding: 8px 10px;
-	width: fit-content;
 	border: #ccc 2px dashed;
 	border-radius: 7px;
 }

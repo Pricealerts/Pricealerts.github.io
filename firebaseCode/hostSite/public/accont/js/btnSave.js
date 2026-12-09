@@ -250,23 +250,3 @@ function valInpts() {
 		gebi("chtId3").value
 	);
 }
-let dd1 = "abdou1";
-let dd2 = "abdou2";
-
-const dd3 = {
-	dd1: "oussama1",
-	dd2: "oussama2"
-};
-
-if (true) {
-	// الأقواس الدائرية الخارجية ضرورية هنا لتجنب خطأ الـ Syntax
-	({ dd1, dd2 } = dd3);
-}
-
-console.log(dd1); // المخرج: oussama1
-console.log(dd2); // المخرج: oussama2
-/* 
-
-https://firebasestorage.googleapis.com/v0/b/pricealert-31787.firebasestorage.app/o/avatars%2FbDvK5?alt=media&token=0940ebf7-392d-49b9-b469-5812c2fefd95
-https://firebasestorage.googleapis.com/v0/b/pricealert-31787.firebasestorage.app/o/avatars%2FbDvK5?alt=media&token=0940ebf7-392d-49b9-b469-5812c2fefd95usrId-bDvK5 
-*/

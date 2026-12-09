@@ -62,41 +62,11 @@
 			<div id="pirantCntynr" class="pirantCntynr"></div>
 
 			<h2 style="border: none">الدفع الالكترونـــي</h2>
-
-			حاليا لايمكن التسديد بالطريقة العادية لذلك يمكنك التسديد عن طريق blockchain 
-			ثم أرسل لنا
-			<a
-				href=""
-				onclick="window.open('https://www.binance.com/ar/academy/glossary/transaction-id','_blank')"
-				rel="noopener noreferrer"
-				>transaction ID (TXID / TxHash)</a
-			>
-			للتحويلة .<br />
-			<a
-				href="http://t.me/Customer_Service_d_bot"
-				style="text-decoration: none"
-			>
-				طريقة الإرسال:
-				<span style="text-decoration: underline">إظغط هنا.</span>
-			</a>
-			<div
-				id="cntnr"
-				class="container"
+			<!-- <div id="cntnr" class="container"
 				style="border: 1px solid #ccc; color: #333"
-			>
-				<button id="gtOfCmpt">سحب من الرصيد</button>
-				<strong> العنوان : </strong>
-				<div class="dachidDv">
-					<span id="WalletAdrs"
-						>0xED54425611A1262d6d594CeCdb6dE883eF6F9952</span
-					>
-					<button class="btnCpy" onclick="copyAddress('WalletAdrs','isCpd')">
-						نسخ
-						<div id="isCpd" class="isCopd">تم النسخ بنجاح</div>
-					</button>
-				</div>
-				<div class="dachidDv">الشبكة : BNB Smart Chain (BEP20)</div>
-				<br />
+			></div> -->
+			<!-- العناصر الداخلية الثلاثة -->
+			<div class="step-div active">
 				كوبون الخصم : <br />
 				<input
 					id="inptCod"
@@ -125,8 +95,41 @@
 						</span>
 					</label>
 				</div>
+			</div>
 
+			<div class="step-div">
+				حاليا لايمكن التسديد بالطريقة العادية لذلك يمكنك التسديد عن طريق
+				blockchain ثم أرسل لنا
+				<a
+					href=""
+					onclick="window.open('https://www.binance.com/ar/academy/glossary/transaction-id','_blank')"
+					rel="noopener noreferrer"
+					>transaction ID (TXID / TxHash)</a
+				>
+				للتحويلة .<br />
+				<a
+					href="http://t.me/Customer_Service_d_bot"
+					style="text-decoration: none"
+				>
+					طريقة الإرسال:
+					<span style="text-decoration: underline">إظغط هنا.</span>
+				</a>
 				<br />
+				<strong> العنوان : </strong>
+				<div class="dachidDv">
+					<span id="WalletAdrs"
+						>0xED54425611A1262d6d594CeCdb6dE883eF6F9952</span
+					>
+					<button class="btnCpy" onclick="copyAddress('WalletAdrs','isCpd')">
+						نسخ
+						<div id="isCpd" class="isCopd">تم النسخ بنجاح</div>
+					</button>
+				</div>
+				<div class="dachidDv">الشبكة : BNB Smart Chain (BEP20)</div>
+				<br />
+			</div>
+
+			<div class="step-div">
 				معرف المعاملة (TXID / TxHash) :
 				<input
 					id="idTrnsctn"
@@ -147,7 +150,21 @@
 				<strong>ملاحظة :</strong>
 				إذا أرسلت أكتر من القيمة المطلوب ستتم إضافة الباقي إلى رصيدك
 			</div>
+
+			<!-- نقاط التتبع (تتولد تلقائياً عبر JS) -->
+			<div class="dots-container" id="dotsContainer"></div>
+
+			<!-- أزرار التحكم -->
+			<div class="buttons-container">
+				<button id="prevBtn" class="bt" onclick="changeStep(-1)" disabled>
+					&lt; السابق
+				</button>
+				<button id="nextBtn" class="bt" onclick="changeStep(1)">
+					التالى >
+				</button>
+			</div>
 		</div>
+
 		<div id="isPyd" class="overlay2">
 			<div class="card">
 				<!-- أيقونة علامة الصح -->

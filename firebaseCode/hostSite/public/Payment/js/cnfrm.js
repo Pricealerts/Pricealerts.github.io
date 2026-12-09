@@ -23,7 +23,7 @@ const gtCbn = () => {
 	}
 	if (!localStorage.cbn) return false;
 	const cmp = localStorage.cmpt;
-	if (cmp && cmp> 2.5) gebi("gtOfCmpt").style.display = "block";
+	if (cmp && cmp > 2.5) gebi("gtOfCmpt").style.display = "block";
 	how = "onBns";
 
 	gebi("gtOfCmpt").addEventListener("click", () => {
@@ -148,4 +148,42 @@ function copyAddress(lien, rslt) {
 			gebi(rslt).classList.remove("opoacity");
 		}, 3000);
 	});
+}
+
+
+
+
+
+let currentIndex = 0;
+const divs = document.querySelectorAll('.step-div');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const dotsContainer = document.getElementById('dotsContainer');
+
+// إنشاء النقاط تلقائياً بناءً على عدد الـ divs
+divs.forEach((_, index) => {
+	const dot = document.createElement('span');
+	dot.classList.add('dot');
+	if (index === 0) dot.classList.add('active');
+	dot.onclick = () => goToStep(index); // الانتقال عند النقر على النقطة
+	dotsContainer.appendChild(dot);
+});
+
+const dots = document.querySelectorAll('.dot');
+// دالة موحدة للانتقال إلى أي خطوة
+function goToStep(index) {
+	divs[currentIndex].classList.remove('active');
+	dots[currentIndex].classList.remove('active');
+
+	currentIndex = index;
+
+	divs[currentIndex].classList.add('active');
+	dots[currentIndex].classList.add('active');
+
+	prevBtn.disabled = (currentIndex === 0);
+	nextBtn.disabled = (currentIndex === divs.length - 1);
+}
+
+function changeStep(direction) {
+	goToStep(currentIndex + direction);
 }
