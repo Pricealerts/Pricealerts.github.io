@@ -1,6 +1,3 @@
-// ✅ 1. جعل الإعدادات ثابتاً عالمياً (Global Constant) لمرة واحدة فقط
-
-import { log } from "firebase-functions/logger";
 
 // هذا يحمي الذاكرة من التضخم ويقلل وقت التنفيذ
 export const EXCHANGES_CONFIG = {
@@ -267,10 +264,7 @@ export const gtapiUrl = (exchangeId, symbol, mappedInterval, limit) => {
 
 	return [apiUrl];
 };
-
-export const ftcgAppScrpt = stocksMap => {
-	const quota = 60;
-	const orgnUrls = [
+const orgnUrls = [
 		"https://script.google.com/macros/s/AKfycbzQbHPJ9yGzrH6W6nDESHciFvT-fOX6GORTvGBj4056N-ZBqtwYcLtVdOyOwku8zNOiRw/exec",
 		"https://script.google.com/macros/s/AKfycbzLZpLTeA8HUEW76X-Rm_A8ldcv4rK586GqyVlAQLNS0ekMd5Z4j86cmzIPiiirrMBx/exec",
 		"https://script.google.com/macros/s/AKfycbw94K_bG9mQJmUggEFHkJPaiiIcZKN05BqQtzPSjbWbeFHyVC5n0KR4jVTo8mb0HYeo/exec",
@@ -278,7 +272,10 @@ export const ftcgAppScrpt = stocksMap => {
 		"https://script.google.com/macros/s/AKfycbymlMryby8lJt8WevTphMqZgjVxDIFG35AagfSshvmDqbAu7eKKSYbzWORSAnxbeuFioA/exec",
 		"https://script.google.com/macros/s/AKfycbyCQnrV5sfcRxRaxTLBTWHITKrYFOYtKJlGeTbaL23KGAidUX1mi0MSfy3PVT_ahQMP7g/exec",
 		"https://script.google.com/macros/s/AKfycbyVf0_HzUtKfuq5EuE8dTmPlUi1xr7v_QrUrWls7GH773CrCZYWOgHRLi2BLlFDofxmnA/exec",
+		"https://script.google.com/macros/s/AKfycbzM_xizqk3Aybo-AqQN3I_6LdTt4J1tLZRr9GDNFfkTWQRPUUa3s-av1VzP9toOieVo/exec"
 	];
+export const ftcgAppScrpt = stocksMap => {
+	const quota = 60;
 	const acsptAlrts = orgnUrls.length * quota;
 	let rndmUrls = [];
 	for (let i = orgnUrls.length; i > 0; i--) {

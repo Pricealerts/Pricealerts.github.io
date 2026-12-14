@@ -35,7 +35,7 @@ async function rtrnFn(data) {
 // ------------------------
 // جلب رموز بورصة واحدة من البورصات لخرين
 // ------------------------
-export const rndmKey = () => {
+async function rndmKey()  {
 	const rndm = Math.floor(Math.random() * 4); // mor 6 hadak nta3 lemail lakhor
 	return process.env[`API_KEY_G${rndm}`];
 };

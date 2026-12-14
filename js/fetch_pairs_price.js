@@ -9,24 +9,33 @@ async function fnAndStrg(nmStrg, nmDy, fnctn, bdy = nmStrg, url = null) {
 	let nmbrDays = 100;
 	let localStrg = localStorage.getItem(nmStrg);
 	const today = Date.now();
-	if (localStrg) {
-		try {
+	console.log("fat 12");
+
+	try {
+		if (localStrg) {
+			console.log('fat 16');
+
 			localStrg = JSON.parse(localStrg);
 			const locaTim = localStrg.time;
 			nmbrDays = (today - locaTim) / (1000 * 60 * 60 * 24);
 			if (nmbrDays < nmDy) {
+				console.log('fat 22');
 				return localStrg.data;
 			} else {
-				let pr = url === null ? [bdy] : [bdy, url];
-				let data = await fnctn(...pr);
-				if (data.Data) data = Object.keys(data.Data);
-				const tolclStrg = { data, time: today };
-				localStorage[nmStrg] = JSON.stringify(tolclStrg);
-				return data; //symbols
+				console.log('fat 25');
+				return await gtData(); //symbols
 			}
-		} catch (error) {
-			localStrg = null;
-		}
+		}else return await gtData();
+	} catch (error) {
+		localStrg = null;
+	}
+	async function gtData() {
+		let pr = url === null ? [bdy] : [bdy, url];
+		let data = await fnctn(...pr);
+		if (data.Data) data = Object.keys(data.Data);
+		const tolclStrg = { data, time: today };
+		localStorage[nmStrg] = JSON.stringify(tolclStrg);
+		return data; //symbols
 	}
 }
 let allSmblBnc = [],
@@ -91,6 +100,8 @@ async function fetchTradingPairs(exchangeId) {
 					action: "cryptoSymbols",
 					url: exchange.exchangeInfoUrl,
 				};
+				console.log("fat 100");
+
 				symbols = await fnAndStrg(exchangeId, 1, ftchFnctnAPPs, bdy);
 				break;
 			case "coingecko":
@@ -157,7 +168,7 @@ async function fetchTradingPairs(exchangeId) {
 			case "XPAR":
 			case "XSHE":
 			case "gateIoSmbls":
-				symbols = await fnAndStrg(exchangeId, 30, gtDataStocks);
+				symbols = await fnAndStrg(exchangeId, 30, ftchFnctnAPPs);
 				break;
 			case "other":
 				symbols = otherPrpos;
@@ -167,7 +178,10 @@ async function fetchTradingPairs(exchangeId) {
 				return [];
 		}
 		dropdownList.innerHTML = "";
-		if (symbols.length > 0) {
+		console.log('symbols is');
+		console.log(symbols);
+
+		if (symbols && symbols.length > 0) {
 			symbols.sort();
 			allCrpto = symbols; // حفظ جميع العملات في متغير عام
 			const slcCrpt = symbols;

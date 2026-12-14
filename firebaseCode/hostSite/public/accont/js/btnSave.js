@@ -165,6 +165,7 @@ function base64ToBlob(base64) {
 
 	return new Blob([new Uint8Array(array)], { type: mime });
 }
+// jht lcompt
 // const { c: cmpt = "", b: bnfs = "" } = cobnDt?.valu || {};
 // const cobn = localStorage.getItem("cbn");
 // localStorage.setItem("cmpt", cmpt);
@@ -185,9 +186,9 @@ async function gtCbn() {
 				استلام الأرباح</button>`;
 		}
 	}
-	gebi("cbn").innerHTML = `	الكوبون الخاص بك هو :  <span>${cobn}</span> <br>
-				نسبة أرباحك من كل إشتراك هو : <span>% ${bnfs * 100}</span> <br>
-				حسابك هو :  <span>$ ${cmpt}</span> <br>
+	gebi("cbn").innerHTML = `	الكوبون الخاص بك  :  <span>${cobn}</span> <br>
+				نسبة أرباحك من كل إشتراك  : <span>% ${bnfs * 100}</span> <br>
+				حسابك  :  <span>$ ${cmpt}</span> <br>
 				${btn}`;
 }
 

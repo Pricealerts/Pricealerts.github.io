@@ -4,234 +4,224 @@ import { HttpsError } from "firebase-functions/v2/https";
 import { ethers } from "ethers";
 
 let db;
+const FIREBASE_URL = "https://proxyrequestv2-zzdsz5x2ea-ew.a.run.app";
+
+// دالة مساعدة لتفعيل الاشتراك عبر الخادم الخارجي
+async function activateSubscription(uid, dyAdd) {
+	const payload = {
+		action: "chngdyli",
+		uid: uid,
+		dyAdd: dyAdd,
+		orgn: "appsScriptDadi",
+	};
+	const rslt = await axios.post(FIREBASE_URL, payload);
+	return rslt.data;
+}
+
 async function gtpymntDadi(data) {
 	const { sendTelegramMessage, dadiChatId } = await import("./fnctns.js");
-	if (!db) db = getDatabase();
+	db ||= getDatabase();
 	const { cbn, adrs, eml } = data;
+
 	try {
 		const c = await db.ref(`cbns/${cbn}/c`).get();
 		if (!c.exists()) return { statusMsge: false };
-		const compte = c.val()
-		const msag = ` مرحبا عبدالهادي:  <br />
-           صاحب هذا العنوان : <br />
-		  	${adrs}<br />
-			email : <br />
-			${eml}<br />
-		  : يطلب ماله وهو <br />
-            ${compte}$ 
-            `;
+
+		const compte = c.val();
+		const msag = `
+	  مرحبا عبدالهادي: <br />
+	  صاحب هذا العنوان : <br />
+	  ${adrs}<br />
+	  email : <br />
+	  ${eml}<br />
+	  : يطلب ماله وهو <br />
+	  ${compte}$
+	`;
 		const chatIdAbdelhadi = dadiChatId();
 		await sendTelegramMessage(chatIdAbdelhadi, msag);
 		return { statusMsge: true };
 	} catch (error) {
+		console.error("gtpymntDadi Error:", error);
 		return { statusMsge: false };
 	}
 }
+const BSC_RPC_URL = "https://bsc-dataseed.bnbchain.org";
+const USDT_CONTRACT_ADDRESS = "0x55d398326f99059ff775485246999027b3197955";
+const ERC20_ABI = ["event Transfer(address indexed from, address indexed to, uint256 value)"];
+const expectedReceiver = "0xed54425611a1262d6d594cecdb6de883ef6f9952";
+
 async function ispyde(data) {
-	console.log('dkhl');
-	// رابط الاتصال بشبكة BNB Smart Chain (RPC مجاني وعام)
-	const BSC_RPC_URL = "https://bsc-dataseed.bnbchain.org";
-	// العقد الذكي الرسمي لعملة USDT على شبكة BEP-20
-	const USDT_CONTRACT_ADDRESS = "0x55d398326f99059ff775485246999027b3197955";
-	// واجهة البرمجة المصغرة لقراءة حدث التحويل (Transfer Event)
-	const ERC20_ABI = ["event Transfer(address indexed from, address indexed to, uint256 value)"];
-	// expectedReceiver هذا نتاع المحفظة
-	// expectedAmount  قيمة المبلغ المطلوب أو المتوقع استلامه من المستخدم بعملة USDT
+	db ||= getDatabase();
 	const { txHash } = data;
-	const expectedReceiver = "0xed54425611a1262d6d594cecdb6de883ef6f9952";
-	// 1. التحقق من وجود المدخلات الأساسية
-	if (!txHash) throw new HttpsError("invalid-argument", "يرجى إرسال txHash و expectedReceiver و expectedAmount.");
-	// 1. التحقق من صحة المدخلات وطول الـ txHash
-	if (!txHash || txHash.length != 66) throw new HttpsError("invalid-argument", "معرّف المعاملة أو المبلغ غير صحيح.",);
-	// 2. استخراج 16 حرفاً فقط لتقليل حجم التخزين في المسار (Path)
+	// 1. التحقق الصارم من صيغة txHash
+	if (!txHash || !/^0x([A-Fa-f0-9]{64})$/.test(txHash)) throw new HttpsError("invalid-argument", "معرّف المعاملة (txHash) غير صحيح.");
+
 	const shortId = txHash.slice(2, 18).toLowerCase();
 	const txRef = db.ref(`tx/${shortId}`);
+
 	try {
-		// 3. فحص سريع: هل المعاملة موجودة مسبقاً في Realtime Database؟
-		const snapshot = await txRef.once("value");
+		// 2. فحص سريع لتجنب استهلاك موارد البلوك تشين إذا كانت المعاملة مسجلة
+		const snapshot = await txRef.get();
 		if (snapshot.exists()) return { verified: false, status: "already_used" };
 		const provider = new ethers.JsonRpcProvider(BSC_RPC_URL);
-		// 2. جلب إيصال المعاملة (Transaction Receipt) للتأكد من نجاحها
 		const receipt = await provider.getTransactionReceipt(txHash);
+
 		if (!receipt) return { verified: false, status: "pending_or_not_found" };
-		// status === 1 تعني أن المعاملة نجحت على البلوك تشين
 		if (receipt.status !== 1) return { verified: false, status: "failed" };
-		// 1. جلب بيانات الكتلة (Block) باستخدام رقم الكتلة الموجود في الإيصال
+
+		// 3. تصحيح حساب الأيام (block.timestamp يكون بالثواني)
 		const block = await provider.getBlock(receipt.blockNumber);
-		// البلوك تشين يخزن الوقت بالثواني،
-		const txDate = new Date(block.timestamp * 1);
-		const dyTrsnfr = Math.floor(txDate / 86400); // هذا بالثانية
-		const thsDy = Math.floor(Date.now() / 86400000); //هذا بالميلي ثانية
-		const dfrnsDy = thsDy - dyTrsnfr;
-		if (dfrnsDy > 90) return { verified: false, status: "retard" };
+		const dyTrsnfr = Math.floor(block.timestamp / 86400);
+		const thsDy = Math.floor(Date.now() / 86400000);
+		if (thsDy - dyTrsnfr > 90) return { verified: false, status: "retard" };
+
+		// 4. جلب بيانات الكوبون إن وجد
 		let discount = 1;
-		let bnft = 0; //porsontage li ydih binifet
-		let cmpt = 0; //compte
-		let dbMolCbn = false;
+		let bnft = 0;
+		let cmpt = 0;
+		let dbMolCbn = null;
 		if (data?.cbn) {
 			dbMolCbn = db.ref(`cbns/${data.cbn}`);
 			const valu = await dbMolCbn.get();
 			if (valu.exists()) {
 				discount = 0.8;
-				bnft = valu.val().b ?? bnft; // ida kant bnft=0 ystkhdmha 3adi
-				cmpt = valu.val().c ?? cmpt;
+				bnft = valu.val()?.b ?? 0;
+				cmpt = valu.val().c ?? 0;
 			}
 		}
-		// 3. فك تشفير السجلات (Logs) للبحث عن تحويل USDT تحديداً
+
+		// 5. فحص سجلات التحويل
 		const iface = new ethers.Interface(ERC20_ABI);
 		let transferVerified = false;
 		let actualAmount = 0;
 		let tipAbonmt = 0;
-		let brPrft; //Buyer profits أرباح المشترك
+		let rest = 0;
+		let brPrft = 0.1;
+
 		for (const log of receipt.logs) {
-			// التأكد من أن العقد المتفاعل هو عقد USDT الرسمي وليس عملة وهمية
 			if (log.address.toLowerCase() === USDT_CONTRACT_ADDRESS) {
 				try {
 					const parsedLog = iface.parseLog(log);
 					if (parsedLog && parsedLog.name === "Transfer") {
 						const toAddress = parsedLog.args.to.toLowerCase();
-						// عملة USDT على شبكة BEP-20 تحتوي على 18 خانة عشرية (Decimals)
-						const amount = parseFloat(
-							ethers.formatUnits(parsedLog.args.value, 18),
-						);
-						// التحقق من تطابق عنوان المستلم والمبلغ
+						const amount = parseFloat(ethers.formatUnits(parsedLog.args.value, 18));
 						if (toAddress === expectedReceiver) {
 							actualAmount = amount;
-							console.log("amount is :");
-							console.log(amount);
 							if (amount >= 24.5 * discount) {
 								transferVerified = true;
-								tipAbonmt = 365;
-								brPrft = 0.2;
+								tipAbonmt = 365; brPrft = 0.2;
+								rest = amount - (25 * discount);
 							} else if (amount >= 2.45 * discount) {
 								transferVerified = true;
-								tipAbonmt = 31;
-								brPrft = 0.1;
+								tipAbonmt = 31; brPrft = 0.1;
+								rest = amount - (2.5 * discount);
 							}
 							break;
 						}
 					}
-				} catch (err) {
+				} catch (e) {
 					// تجاهل السجلات التي لا تطابق حدث Transfer
+					continue;
 				}
 			}
 		}
-		// 5. الحفظ الذري (Atomic Transaction) لمنع التكرار حتى لو ضغط المستخدم مرتين في نفس اللحظة
-		const txResult = await txRef.transaction(currentData => {
-			// إذا وجدنا قيمة موجودة بالفعل، نلغي العملية فوراً
-			if (currentData !== null) return; // إرجاع undefined يلغي التحديث
-			return Math.floor(Date.now() / 86400000);
+
+		// إيقاف العملية قبل حجز المعاملة إذا كان المبلغ غير مطابق
+		if (!transferVerified) return { verified: false, status: "mismatch" };
+
+		// 6. الحفظ الذري الآن بعد التأكد من صحة المبلغ
+		const txResult = await txRef.transaction((currentData) => {
+			if (currentData !== null) return; // إلغاء التحديث إذا سبقه طلب آخر
+			return Number(thsDy.toString().slice(1));
 		});
-		// إذا لم يتم الالتزام بالعملية (committed === false)، فهذا يعني أن طلباً آخر سبقها بلحظة
 		if (!txResult.committed) return { verified: false, status: "already_used" };
-		if (transferVerified) {
-			//pymntMsge(request.data);
-			const FIREBASE_URL = "https://proxyrequestv2-zzdsz5x2ea-ew.a.run.app";
-			const data2 = { action: "chngdyli", uid: data.uid, dyAdd: tipAbonmt, orgn: "appsScriptDadi" };// nta3 li rah ysjl
-			const rslt = await axios.post(FIREBASE_URL, data2);
-			const response = rslt.data;
-			console.log('response is:', JSON.stringify(response));
-			if (response.okRspns) {
-				if (discount != 1) {
-					cmpt += actualAmount * bnft; //bonifis, profits  ارباح صاب الكوبون
-					cmpt = Math.ceil(cmpt * 100) / 100;
-					await dbMolCbn.set({ b: bnft, c: cmpt }); //Object.assign(data2, data3);
-				}
-				const cobone = response.cobone;
-				const rf = db.ref(`cbns/${cobone}`);
-				const rslt = await rf.get();
-				if (rslt.exists() && rslt.val().b != brPrft) {
-					const c = rslt.val().c; //c : compte
-					await rf.set({ b: brPrft, c });
-				} else if (!rslt.exists()) {
-					await rf.set({ b: brPrft, c: 0 });
-				}
-				return {
-					verified: true,
-					status: "success",
-					amountReceived: actualAmount,
-					cobone,
-				};
-			} else {
-				return {
-					verified: false,
-					status: "rasend",
-				};
+		// 7. تفعيل الاشتراك وتحديث الأرباح
+		const response = await activateSubscription(data.uid, tipAbonmt);
+		if (response.okRspns) {
+			const rs = rest > 0 ? Math.floor(rest * 100) / 100 : 0;
+			// إضافة أرباح صاحب الكوبون
+			if (discount !== 1) {
+				cmpt += actualAmount * bnft;
+				cmpt = Math.ceil(cmpt * 100) / 100;
+				await dbMolCbn.update({ b: bnft, c: cmpt });
 			}
-		} else {
+
+			// تحديث أو إنشاء كوبون المشتري الجديد وإضافة الباقي (rest) لرصيده
+			const cobone = response.cobone;
+			const rf = db.ref(`cbns/${cobone}`);
+			const rslt = await rf.get();
+
+			if (rslt.exists()) {
+				await rf.update({ b: brPrft, c: (rslt.val().c ?? 0) + rs });
+			} else {
+				await rf.set({ b: brPrft, c: rs });
+			}
 			return {
-				verified: false,
-				status: "mismatch",
+				verified: true,
+				status: "success",
+				amountReceived: actualAmount,
+				cobone,
 			};
+		} else {
+			// في حال فشل السيرفر الخارجي، نحذف قفل المعاملة ليتمكن المستخدم من المحاولة لاحقاً
+			await txRef.remove();
+			return { verified: false, status: "rasend" };
 		}
 	} catch (error) {
 		console.error("Blockchain Verification Error:", error);
-		throw new HttpsError(
-			"internal",
-			"حدث خطأ في ispyde.",
-		);
+		throw new HttpsError("internal", "حدث خطأ أثناء التحقق من المعاملة.");
 	}
 }
 
 async function vrfUsdtTr(data) {
 	try {
-		console.log('rah vrfUsdtTr');
-
 		db ||= getDatabase();
 		if (data.how === "norml") return await ispyde(data);
-		const cobon = await db.ref(`cbns/${data.cbn}`).get();
+
+		const cobonRef = db.ref(`cbns/${data.cbn}`);
+		const cobon = await cobonRef.get();
 		if (!cobon.exists()) return { verified: false, status: "mismatch" };
-		const cmpt = cobon.val().c;
-		const bnfs = 1 - cobon.val().b;
+
+		const cmpt = cobon.val().c ?? 0;
+		const bnfs = 1 - (cobon.val().b ?? 0);
 		const totlAbnm = data.option * bnfs * 0.8;
 		if (cmpt < totlAbnm) return { verified: false, status: "insufficient" };
-		const rst = cmpt - totlAbnm;
-		await db.ref(`cbns/${data.cbn}/c`).set(rst);
+
+		// تحديد مدة الاشتراك بناءً على السعر (option)
+		const dyAdd = data.option >= 25 ? 365 : 31;
+
+		// تفعيل الاشتراك أولاً قبل خصم الرصيد
+		const response = await activateSubscription(data.uid, dyAdd);
+		if (!response.okRspns) return { verified: false, status: "rasend" };
+
+		const rst = Math.max(0, Math.round((cmpt - totlAbnm) * 100) / 100);
+		await cobonRef.update({ c: rst });
 		return { verified: true, status: "is" };
 	} catch (error) {
-		console.error("Blockchain Verification Error:", error);
-		throw new HttpsError(
-			"internal",
-			"حدث خطأ vrfUsdtTr.",
-		);
+		console.error("vrfUsdtTr Error:", error);
+		throw new HttpsError("internal", "حدث خطأ أثناء الدفع بالرصيد.");
 	}
 }
 
 async function cnfrmCbn(data) {
 	try {
-		if (!db) db = getDatabase();
+		db ||= getDatabase();
 		const cobon = await db.ref(`cbns/${data.cbnVal}`).get();
-		let rspns;
-		if (cobon.exists()) {
-			rspns = { statusMsge: "ok" };
-		} else {
-			rspns = { statusMsge: "noRslt" };
-		}
-		return rspns;
+		return { statusMsge: cobon.exists() ? "ok" : "noRslt" };
 	} catch (error) {
 		return { statusMsge: "no" };
 	}
 }
+
 async function ctCbn(data) {
 	try {
-		if (!db) db = getDatabase();
+		db ||= getDatabase();
 		const cobon = await db.ref(`cbns/${data.cbn}`).get();
-		let rspns;
-		if (cobon.exists()) {
-			rspns = { statusMsge: true, valu: cobon.val() };
-		} else {
-			rspns = { statusMsge: false };
-		}
-		return rspns;
+		if (cobon.exists()) return { statusMsge: true, valu: cobon.val() };
+		return { statusMsge: false };
 	} catch (error) {
 		return { statusMsge: "no" };
 	}
 }
+
 export { gtpymntDadi, vrfUsdtTr, cnfrmCbn, ctCbn };
-
-
-
-
-
-
-

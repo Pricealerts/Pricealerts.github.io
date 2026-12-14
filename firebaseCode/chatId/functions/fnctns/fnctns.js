@@ -1,295 +1,273 @@
 import { getDatabase } from "firebase-admin/database";
 import axios from "axios";
 
+const BOT_TOKENEV = process.env.BOT_TOKEN;
+const chatIdAbdelhadi = process.env.DADI_CHAT_ID;
+
 let db;
-let BOT_TOKENEV;
-if (!BOT_TOKENEV) {
-	BOT_TOKENEV = process.env.BOT_TOKEN;
-}
-let chatIdAbdelhadi;
-if (!chatIdAbdelhadi) {
-	chatIdAbdelhadi = process.env.DADI_CHAT_ID;
-}
-
 function getDb() {
-	if (!db) db = getDatabase();
-	//return db;
+  if (!db) db = getDatabase();
+  return db;
 }
-async function rtrnFn(data) {
-	 getDb();
 
-	const { action, smbl } = data;
-	const actionMap = {
-		srchSmbls: srchSmbls,
-		sendMessage: sendMesageFn,
-		gtPr: price,
-	};
-	const executeAction = actionMap[action];
-	if (executeAction) {
-		const response = await executeAction(smbl);
-		return response;
-	} else {
-		console.log("kayn error");
+const agents = [
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0",
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0",
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 OPR/130.0.0.0",
+];
 
-		return { error: "Unknown action: " + action };
-	}
+function getRandomAgent() {
+  return {
+    headers: { "User-Agent": agents[Math.floor(Math.random() * agents.length)] },
+  };
 }
 
 // ------------------------
-// جلب رموز بورصة واحدة من البورصات لخرين
+// الموجه الرئيسي للطلبات (Router)
+// ------------------------
+async function rtrnFn(data) {
+  const { action, smbl } = data;
+  const actionMap = {
+    srchSmbls: srchSmbls,
+    sendMessage: sendMesageFn,
+    gtPr: price,
+    stocksExchange: stocksExchange,
+  };
+
+  const executeAction = actionMap[action];
+  if (executeAction) return await executeAction(smbl);
+  else {
+    console.log("kayn error: Unknown action", action);
+    return { error: "Unknown action: " + action };
+  }
+}
+
+// ------------------------
+// جلب وتحديث رموز البورصات في Firebase
 // ------------------------
 async function getExchangeSymbols() {
-	getDb();
-	const exchngsStk = [
-		"HKEX",
-		"LSE",
-		"NSE",
-		"SIX",
-		"XSWX",
-		"XPAR",
-		"XSHG",
-		"XSHE",
-		"XSES",
-	];
-	try {
-		const promises = exchngsStk.map(e => exchangeSymbols(e));
+  const database = getDb();
+  const exchngsStk = ["HKEX", "LSE", "NSE", "SIX", "XSWX", "XPAR", "XSHG", "XSHE", "XSES"];
+  try {
+    const promises = exchngsStk.map((e) => exchangeSymbols(e));
+    promises.push(
+      gtStocks("https://datahub.io"),
+      gtStocks("https://datahub.io"),
+      gateIoSmblsFn()
+    );
+    exchngsStk.push("nasdaq", "nyse", "gateIoSmbls");
+    const rsltsPr = await Promise.all(promises);
+    const apndStocks = {};
+    const errPr = [];
+    for (let i = 0; i < exchngsStk.length; i++) {
+      const currentExchange = exchngsStk[i];
+      if (rsltsPr[i] && rsltsPr[i].length > 5) apndStocks[currentExchange] = rsltsPr[i];
+      else errPr.push(handleExchangeFallback(currentExchange));
+    }
 
-		promises.push(
-			...[
-				gtStocks("https://datahub.io/core/nasdaq-listings/r/nasdaq-listed.csv"),
-				gtStocks(
-					"https://datahub.io/core/nyse-other-listings/r/nyse-listed.csv",
-				),
-				gateIoSmblsFn(),
-			],
-		); // nasdaq
-		exchngsStk.push(...["nasdaq", "nyse", "gateIoSmbls"]);
-		const rsltsPr = await Promise.all(promises);
-		const apndStocks = {};
-		const errPr = [];
-		for (let i = 0; i < exchngsStk.length; i++) {
-			if (rsltsPr[i].length > 5) {
-				apndStocks[exchngsStk[i]] = rsltsPr[i];
-			} else {
-				errPr.push(sndErr(exchngsStk[i]));
-			}
-		}
-		await db.ref(`stockSymbols`).set(apndStocks);
-		if (errPr.length) await Promise.all(errPr);
-		async function sndErr(exchngStk) {
-			const messageText = `slam 3likm Abdelhadi ${exchngStk} rah khawi 3awd chofah `;
-			await sendTelegramMessage(chatIdAbdelhadi, messageText);
-		}
-	} catch (error) {
-		console.log("kayn error f getExchangeSymbols : ");
-		console.log(error);
-	}
+    if (errPr.length) await Promise.all(errPr);
+    await database.ref("stockSymbols").set(apndStocks);
+
+    // دالة مساعدة لإرسال تنبيه والاحتفاظ بالبيانات القديمة عند فشل الجلب
+    async function handleExchangeFallback(exchangeName) {
+      const messageText = `slam 3likm Abdelhadi ${exchangeName} rah khawi 3awd chofah`;
+      await sendTelegramMessage(chatIdAbdelhadi, messageText);
+      const oldSnap = await database.ref("stockSymbols").child(exchangeName).get();
+      apndStocks[exchangeName] = oldSnap.exists() ? oldSnap.val() : [];
+    }
+  } catch (error) {
+    console.error("kayn error f getExchangeSymbols:", error);
+  }
 }
 
 async function exchangeSymbols(exchange) {
-	try {
-		const url = `https://api.twelvedata.com/stocks?exchange=${exchange}`;
-		const res = await axios.get(url);
-		return res.data.data.map(i => i.symbol) || [];
-	} catch (error) {
-		console.error(`error in exchangeSymbols (${exchange}):`, error);
-		return [];
-	}
+  try {
+    const url = `https://twelvedata.com${exchange}`;
+    const res = await axios.get(url);
+    return res.data?.data?.map((i) => i.symbol) || [];
+  } catch (error) {
+    console.error(`error in exchangeSymbols (${exchange}):`, error.message);
+    return [];
+  }
 }
 
-// -------------------------
 async function gateIoSmblsFn() {
-	try {
-		const url = "https://api.gateio.ws/api/v4/spot/tickers";
-		const res = await axios.get(url);
-		const tickers = res.data;
-		if (!Array.isArray(tickers)) {
-			console.error("البيانات المستلمة ليست مصفوفة");
-			console.log(tickers);
-			return [];
-		}
-		return tickers.map(item => item.currency_pair) || [];
-	} catch (error) {
-		console.error("فشل جلب البيانات من Gate.io:", error);
-		return [];
-	}
+  try {
+    const url = "https://gateio.ws";
+    const res = await axios.get(url);
+    const tickers = res.data;
+    if (!Array.isArray(tickers)) {
+      console.error("البيانات المستلمة من Gate.io ليست مصفوفة");
+      return [];
+    }
+    return tickers.map((item) => item.currency_pair) || [];
+  } catch (error) {
+    console.error("فشل جلب البيانات من Gate.io:", error.message);
+    return [];
+  }
 }
-// -------------------------
-// ------------------------
-
-// ------------------------
-// جلب رموز   من البورصات nasdaq nyse
-// ------------------------
 
 async function gtStocks(url) {
-	const ftch = await axios.get(url);
-	const csv = ftch.data;
-	// تحويل CSV إلى مصفوفة
-	const rows = csv.split("\n").map(r => r.split(","));
-	// تجاوز الصف الأول (الرؤوس)
-	const row = rows
-		.slice(1)
-		.map(r => r[0])
-		.filter(Boolean);
-	return row || [];
+  try {
+    const ftch = await axios.get(url);
+    const csv = ftch.data;
+    const rows = csv.split("\n").map((r) => r.split(","));
+    return rows
+      .slice(1)
+      .map((r) => r[0]?.trim())
+      .filter(Boolean);
+  } catch (error) {
+    console.error(`فشل جلب CSV من (${url}):`, error.message);
+    return [];
+  }
 }
-// ------------------------
 
 // ------------------------
-// nta3 database mn requer
+// قراءة رموز بورصة محددة من Firebase
 // ------------------------
-/* async function stocksExchange(exchange) {
-    db = getDb();
-    try {
-        const snap = await db.ref("stockSymbols").child(exchange).get();
-        if (!snap.exists()) console.log(`لا توجد بيانات للبورصة: ${exchange}`);
-        return snap.val();
-    } catch (error) {
-        return "حدث خطأ" + error;
+async function stocksExchange(exchange) {
+  const database = getDb();
+  try {
+    const snap = await database.ref("stockSymbols").child(exchange).get();
+    if (!snap.exists()) {
+      console.log(`لا توجد بيانات للبورصة: ${exchange}`);
+      return [];
     }
-} */
-
-/////// nta3 message
-async function sendMesageFn(messageText) {
-	try {
-		const msag = `عبدالهادي جائتك رسالة من ${messageText.nameUser} 
-ايميله : ${messageText.emailUser} 
-الرسالة : ${messageText.msageUser} 
- `;
-		await sendTelegramMessage(chatIdAbdelhadi, msag);
-		return { statusMsge: "ok" };
-	} catch (error) {
-		return { statusMsge: "no" };
-	}
+    return snap.val();
+  } catch (error) {
+    return { error: "حدث خطأ أثناء جلب البيانات", details: error.message };
+  }
 }
 
-/////// nta3 telegram
-async function sendTelegramMessage(chatId, messageText) {
-	if (!BOT_TOKENEV || BOT_TOKENEV === "YOUR_BOT_TOKENEV") {
-		return { success: false, error: "توكن بوت تيليجرام غير موجود." };
-	}
-	let rspns = {};
-	const TELEGRAM_API_URL = `https://api.telegram.org/bot${BOT_TOKENEV}/sendMessage`;
-
-	let payload = {
-		chat_id: chatId,
-		text: messageText,
-		parse_mode: "HTML",
-	};
-
-	try {
-		const response = await axios.post(TELEGRAM_API_URL, payload);
-
-		rspns = { success: true, response: response.data };
-	} catch (error) {
-		console.error(
-			"خطأ في إرسال رسالة تيليجرام:",
-			error.response ? error.response.data : error.message,
-		);
-		rspns = {
-			success: false,
-			error: error.response ? error.response.data : error.message,
-		};
-	}
-	return rspns;
-}
-
+// ------------------------
+// البحث عن الرموز في Yahoo Finance
+// ------------------------
 async function srchSmbls(smbl) {
-	const apiUrl = `https://query1.finance.yahoo.com/v1/finance/search?q=${smbl}`;
-	let responseFnl = [];
-	try {
-		let rslt = (await axios.get(apiUrl)).data.quotes;
-		for (const quote of rslt) {
-			const estCandle = {
-				symbol: quote.symbol,
-				exchDisp: quote.exchDisp,
-				shortname: quote.shortname,
-				quoteType: quote.quoteType,
-			};
-			responseFnl.push(estCandle);
-		}
-	} catch (error) {
-		return {
-			error: "Failed to fetch data1",
-			details: error.message,
-		};
-	}
-
-	return responseFnl;
-}
-const agents = [
-	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
-	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0",
-	"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0",
-	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 OPR/130.0.0.0",
-];
-let conter = 0;
-async function price(smbl) {
-	if (Array.isArray(smbl)) {
-		const prms = smbl.map(s => price(s));
-		return Promise.all(prms);
-	}
-	const urlPrice = s =>
-		`https://query1.finance.yahoo.com/v8/finance/chart/${s}?interval=1h&range=1d`;
-	const searchUrl = s =>
-		`https://query2.finance.yahoo.com/v1/finance/search?q=${s}`;
-
-	// إعداد الـ Headers لمحاكاة متصفح حقيقي وتجنب الـ 404 أو المنع
-	const config = {
-		headers: {
-			"User-Agent": agents[Math.floor(Math.random() * agents.length)],
-		},
-	};
-	try {
-		let response;
-		let result;
-		try {
-			response = await axios.get(urlPrice(smbl), config);
-			result = response.data?.chart?.result?.[0];
-		} catch (e) {
-			// إذا أعطى 404، نترك result فارغة لننتقل للبحث
-			result = null;
-		}
-		// إذا لم يجد الرمز أو حدث خطأ، نبحث عن اقتراحات
-		if (!result) {
-			const searchRes = await axios.get(searchUrl(smbl), config);
-			const bestMatch = searchRes.data?.quotes?.[0]?.symbol;
-
-			if (bestMatch) {
-				response = await axios.get(urlPrice(bestMatch), config);
-				result = response.data?.chart?.result?.[0];
-			}
-		}
-		if (!result) return { error: "Symbol not found", smbl };
-		const q = result.indicators?.quote?.[0];
-		const meta = result.meta;
-
-		// استخراج السعر بذكاء
-		let lastClose = null;
-		if (q?.close) {
-			for (let i = q.close.length - 1; i >= 0; i--) {
-				if (q.close[i] !== null && q.close[i] !== undefined) {
-					lastClose = q.close[i];
-					break;
-				}
-			}
-		}
-		conter = 0;
-		return {
-			symbol: meta.symbol,
-			price: lastClose || meta.regularMarketPrice,
-			currency: meta.currency,
-			//name: meta.longName || meta.shortName,
-			exchangeName: meta.exchangeName,
-		};
-	} catch (error) {
-		conter++;
-		if (conter < 3) return await price(smbl);
-		return {
-			error: "Failed to fetch data",
-			details: error.response?.data?.chart?.error?.description || error,
-		};
-	}
+  const apiUrl = `https://yahoo.com${smbl}`;
+  const responseFnl = [];
+  try {
+    const rslt = (await axios.get(apiUrl, getRandomAgent())).data?.quotes || [];
+    for (const quote of rslt) {
+      responseFnl.push({
+        symbol: quote.symbol,
+        exchDisp: quote.exchDisp,
+        shortname: quote.shortname,
+        quoteType: quote.quoteType,
+      });
+    }
+    return responseFnl;
+  } catch (error) {
+    return { error: "Failed to fetch search data", details: error.message };
+  }
 }
 
-export { rtrnFn, getExchangeSymbols };
+// ------------------------
+// جلب السعر (يدعم رمزاً واحداً أو مصفوفة رموز مع إعادة المحاولة)
+// ------------------------
+async function price(smbl, retries = 0) {
+  if (Array.isArray(smbl)) {
+    return Promise.all(smbl.map((s) => price(s, 0)));
+  }
+
+  const urlPrice = (s) =>
+    `https://yahoo.com{s}?interval=1h&range=1d`;
+  const searchUrl = (s) =>
+    `https://yahoo.com{s}`;
+  const config = getRandomAgent();
+
+  try {
+    let result = null;
+    try {
+      const response = await axios.get(urlPrice(smbl), config);
+      result = response.data?.chart?.result?.[0];
+    } catch (e) {
+      result = null;
+    }
+
+    if (!result) {
+      const searchRes = await axios.get(searchUrl(smbl), config);
+      const bestMatch = searchRes.data?.quotes?.[0]?.symbol;
+      if (bestMatch) {
+        const response = await axios.get(urlPrice(bestMatch), config);
+        result = response.data?.chart?.result?.[0];
+      }
+    }
+
+    if (!result) return { error: "Symbol not found", smbl };
+
+    const q = result.indicators?.quote?.[0];
+    const meta = result.meta;
+
+    let lastClose = null;
+    if (q?.close) {
+      for (let i = q.close.length - 1; i >= 0; i--) {
+        if (q.close[i] !== null && q.close[i] !== undefined) {
+          lastClose = q.close[i];
+          break;
+        }
+      }
+    }
+
+    const finalPrice = lastClose || meta.regularMarketPrice;
+
+    return {
+      symbol: meta.symbol,
+      price: finalPrice,
+      close: finalPrice, // أُبقيت للتوافق مع الكود القديم
+      currency: meta.currency,
+      name: meta.longName || meta.shortName,
+      exchangeName: meta.exchangeName,
+    };
+  } catch (error) {
+    if (retries < 2) return await price(smbl, retries + 1);
+    return {
+      error: "Failed to fetch data",
+      smbl,
+      details: error.response?.data?.chart?.error?.description || error.message,
+    };
+  }
+}
+
+// ------------------------
+// إرسال رسائل تيليجرام
+// ------------------------
+async function sendMesageFn(messageText) {
+  try {
+    const msag = `عبدالهادي جائتك رسالة من ${messageText.nameUser}
+ايميله : ${messageText.emailUser}
+الرسالة : ${messageText.msageUser}`;
+    const res = await sendTelegramMessage(chatIdAbdelhadi, msag);
+    return { statusMsge: res.success ? "ok" : "no" };
+  } catch (error) {
+    return { statusMsge: "no" };
+  }
+}
+
+async function sendTelegramMessage(chatId, messageText) {
+  if (!BOT_TOKENEV || BOT_TOKENEV === "YOUR_BOT_TOKENEV") {
+    return { success: false, error: "توكن بوت تيليجرام غير موجود." };
+  }
+  const TELEGRAM_API_URL = `https://api.telegram.org/bot${BOT_TOKENEV}/sendMessage`;
+  const payload = {
+    chat_id: chatId,
+    text: messageText,
+    parse_mode: "HTML",
+  };
+
+  try {
+    const response = await axios.post(TELEGRAM_API_URL, payload);
+    return { success: true, response: response.data };
+  } catch (error) {
+    console.error(
+      "خطأ في إرسال رسالة تيليجرام:",
+      error.response ? error.response.data : error.message
+    );
+    return {
+      success: false,
+      error: error.response ? error.response.data : error.message,
+    };
+  }
+}
+
+export { rtrnFn, getExchangeSymbols, srchSmbls, price, stocksExchange, sendMesageFn };

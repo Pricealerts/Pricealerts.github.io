@@ -3,13 +3,8 @@ import { EXCHANGES_CONFIG, gtapiUrl, ftcgAppScrpt } from "./cnstnts.js";
 import { cAllDatabase } from "./cAllDatabase.js";
 
 // *** بيانات اعتماد Telegram Bot API ***
-let TELEGRAM_BOT_TOKEN;
-const getBotToken = () => {
-	if (!TELEGRAM_BOT_TOKEN) {
-		TELEGRAM_BOT_TOKEN = process.env.BOT_TOKEN;
-	}
-	return TELEGRAM_BOT_TOKEN; // إرجاع القيمة كضمان إضافي
-};
+let token;
+
 
 /* function getIntLmt(requestTimeStr) {
 	const currentTriggerTime = new Date(); // وقت تشغيل الـ Trigger الحالي
@@ -92,8 +87,7 @@ async function checkAndSendAlerts() {
 			const endTime = meta.end * 1000;
 			const exchangeDate = new Date(Date.now() + meta.gm * 1000); // gmtoffset
 			const exchangeToday = exchangeDate.getUTCDate();
-			if ((now < startTime || now > endTime) && exchangeToday == meta.oDy)
-				return true;
+			if ((now < startTime || now > endTime) && exchangeToday == meta.oDy) return true;
 		}
 		if (!EXCHANGES_CONFIG[exchangeId]) {
 			if (!stocksMap.has(symbol)) stocksMap.set(symbol, []);
@@ -326,7 +320,7 @@ async function chngOfDb(promises) {
  * دالة لإرسال رسالة Telegram.
  */
 async function sendTelegramMessage(chatId, messageText) {
-	const token = getBotToken();
+	token || process.env.BOT_TOKEN;
 	let rspns = {};
 	const TELEGRAM_API_URL = `https://api.telegram.org/bot${token}/sendMessage`;
 	let payload = {

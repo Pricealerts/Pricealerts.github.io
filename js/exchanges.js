@@ -1,3 +1,4 @@
+
 let orgnUrls = [
 	"https://script.google.com/macros/s/AKfycbzfgbjh4pMa6vtgtvkGulxe3mMJfxRuS1lk-OtL8Cza7LcSYYshxSpPTx7nXbKO4G3aSQ/exec",
 	"https://script.google.com/macros/s/AKfycbyIGH7SLi-lqK_ZdwNDgebCgzeV1pjqSaM8sgtgqBOvzFyHHMGAqm71l0MslLzwXwyG/exec",
@@ -7,25 +8,37 @@ let orgnUrls = [
 	"https://script.google.com/macros/s/AKfycbxBEhgPiJCXqp-Y8oRA70o80jpMPnoa1fYmYX-EiubqL1ek_gl4gvx13UdOWvr0XCry/exec",
 	"https://script.google.com/macros/s/AKfycbxzZmeqF3beh2csmPaNwMKbBjPt-x50Rek3yk6_X4-FDfxbz9YIcwMjicPTuZI9x7j2/exec",
 ];
+
 let frbsUrls = [
-	"https://rqststocks-wgqzo7cltq-ew.a.run.app", // chatId
-	//"https://rqststocks-yg7soqqfkq-ew.a.run.app", // gtPriceSearch
+	"https://rqststocks-wgqzo7cltq-ew.a.run.app",
 ];
-//frbsUrls =gtRndmUrl(frbsUrls)
-let frbUrl = frbsUrls[0];
+
+let frbIndex = 0;
+let apScIndex = 0;
 
 orgnUrls = gtRndmUrl(orgnUrls);
-let apScUrl = orgnUrls[0];
-console.log(frbUrl);
 
+let frbUrl = frbsUrls[frbIndex];
+let apScUrl = orgnUrls[apScIndex];
+
+// ترتيب عشوائي دون تعديل المصفوفة الأصلية
 function gtRndmUrl(urls) {
-	let rndmUrls = [];
-	for (let i = urls.length; i > 0; i--) {
-		const rndm = Math.floor(Math.random() * urls.length);
-		rndmUrls.push(urls[rndm]);
-		urls.splice(rndm, 1);
+	const rndmUrls = [...urls];
+	for (let i = rndmUrls.length - 1; i > 0; i--) {
+		const rndm = Math.floor(Math.random() * (i + 1));
+		[rndmUrls[i], rndmUrls[rndm]] =
+			[rndmUrls[rndm], rndmUrls[i]];
 	}
 	return rndmUrls;
+}
+
+// الانتقال إلى الرابط التالي
+function gtNxtUrl(urls, index) {
+	if (!urls.length) {
+		throw new Error("No URLs available");
+	}
+
+	return (index + 1) % urls.length;
 }
 
 const EXCHANGES = {
@@ -33,80 +46,91 @@ const EXCHANGES = {
 		name: "Binance",
 		exchangeInfoUrl: "https://api.binance.com/api/v3/exchangeInfo",
 		tickerPriceUrl: "https://api.binance.com/api/v3/ticker/price",
-		intervalData: 10000000,
+		intervalData: 10000,
 	},
+
 	mexc: {
 		name: "MEXC",
-		exchangeInfoUrl: "https://api.mexc.com/api/v3/ticker/price",
+		exchangeInfoUrl: "https://api.mexc.com/api/v3/exchangeInfo",
 		tickerPriceUrl: "https://api.mexc.com/api/v3/ticker/price",
 		intervalData: 10000,
 	},
+	
+	
 	kucoin: {
 		name: "KuCoin",
-		exchangeInfoUrl: "https://api.kucoin.com/api/v1/symbols",
-		tickerPriceUrl: "https://api.kucoin.com/api/v1/market/orderbook/level1",
+		exchangeInfoUrl: "https://api.kucoin.com/api/v2/symbols",
+		tickerPriceUrl: "https://api.kucoin.com/api/v1/market/allTickers",
 		intervalData: 10000,
 	},
+
 	coingecko: {
 		name: "CoinGecko",
 		exchangeInfoUrl: "https://api.coingecko.com/api/v3/coins/list",
 		tickerPriceUrl: "https://api.coingecko.com/api/v3/simple/price",
 		intervalData: 10000,
 	},
+
 	okx: {
 		name: "OKX",
-		exchangeInfoUrl:
-			"https://www.okx.com/api/v5/public/instruments?instType=SPOT",
+		exchangeInfoUrl: "https://www.okx.com/api/v5/public/instruments?instType=SPOT",
 		tickerPriceUrl: "https://www.okx.com/api/v5/market/tickers?instType=SPOT",
 		intervalData: 10000,
 	},
+
 	bybit: {
 		name: "Bybit",
-		exchangeInfoUrl: "https://api.bybit.com/v5/market/tickers?category=spot",
-		tickerPriceUrl: "https://api.bybit.com/v2/public/tickers",
+		exchangeInfoUrl: "https://api.bybit.com/v5/market/instruments-info?category=spot",
+		tickerPriceUrl: "https://api.bybit.com/v5/market/tickers?category=spot",
 		intervalData: 10000,
 	},
+
 	bitget: {
 		name: "Bitget",
-		exchangeInfoUrl: "https://api.bitget.com/api/spot/v1/public/products",
-		tickerPriceUrl: "https://api.bitget.com/api/spot/v1/market/tickers",
+		exchangeInfoUrl: "https://api.bitget.com/api/v2/spot/public/symbols",
+		tickerPriceUrl: "https://api.bitget.com/api/v2/spot/market/tickers",
 		intervalData: 10000,
 	},
+
 	lbank: {
 		name: "LBank",
-		exchangeInfoUrl: "https://api.lbkex.com/v2/ticker.do?symbol=all", // ترجع جميع الرموز والأسعار
-		tickerPriceUrl: "https://api.lbkex.com/v2/ticker.do?symbol=", // يتبعها رمز العملة
+		exchangeInfoUrl: "https://api.lbkex.com/v2/ticker.do?symbol=all",
+		tickerPriceUrl: "https://api.lbkex.com/v2/ticker.do?symbol=",
 		intervalData: 10000,
 	},
+
 	coincap: {
 		name: "CoinCap",
-		exchangeInfoUrl:
-			"https://cors-anywhere.herokuapp.com/https://api.coincap.io/v2/assets",
-		tickerPriceUrl: "https://api.coincap.io/v2/assets?symbol=bitcoin", // يحتاج فلترة حسب الرمز
+		exchangeInfoUrl: "https://api.coincap.io/v2/assets",
+		tickerPriceUrl: "https://api.coincap.io/v2/assets",
 		intervalData: 10000,
 	},
+
 	kraken: {
 		name: "Kraken",
 		exchangeInfoUrl: "https://api.kraken.com/0/public/AssetPairs",
 		tickerPriceUrl: "https://api.kraken.com/0/public/Ticker",
 		intervalData: 10000,
 	},
+
 	coinbase: {
 		name: "Coinbase",
 		exchangeInfoUrl: "https://api.exchange.coinbase.com/products",
-		tickerPriceUrl: "https://api.exchange.coinbase.com/products", // + /<symbol>/ticker
+		tickerPriceUrl: "https://api.exchange.coinbase.com/products",
 		intervalData: 10000,
 	},
+
 	cryptocompare: {
 		name: "Cryptocompare",
 		exchangeInfoUrl: "https://min-api.cryptocompare.com/data/all/coinlist",
-		tickerPriceUrl: `https://min-api.cryptocompare.com/data/price?fsym=`, // ${coin}&tsyms=${currency}&api_key=${apiKey}
+		tickerPriceUrl: "https://min-api.cryptocompare.com/data/price",
 		intervalData: 10000,
-		gturl:async smbl => {
+		gturl: async (smbl) => {
 			const ky = await gtApiKey();
-			`https://min-api.cryptocompare.com/data/price?fsym=${smbl}&tsyms=USDT&api_key=${ky}`;
+			return `https://min-api.cryptocompare.com/data/price?fsym=${encodeURIComponent(smbl)}&tsyms=USDT&api_key=${encodeURIComponent(ky)}`;
 		},
 	},
+
 	nasdaq: {
 		name: "NASDAQ",
 		exchangeInfoUrl: apScUrl,
@@ -114,30 +138,30 @@ const EXCHANGES = {
 		intervalData: 3600000,
 	},
 };
+
 const exchs = [
-	"HKEX", //
+	"HKEX",
 	"LSE",
 	"NSE",
-	"SIX", //
-	"XSWX", //
-	"XPAR", //
-	"XSHG", //
-	"XSHE", //
+	"SIX",
+	"XSWX",
+	"XPAR",
+	"XSHG",
+	"XSHE",
 	"XSES",
 	"nyse",
 	"nasdaq",
 	"gateIoSmbls",
 	"other",
 ];
-exchs.forEach(ex => {
-	EXCHANGES[ex] = { ...EXCHANGES.nasdaq };
-	EXCHANGES[ex].name = ex; //.toLowerCase()
+
+exchs.forEach((ex) => {
+	EXCHANGES[ex] = {
+		...EXCHANGES.nasdaq,
+		name: ex,
+	};
 });
 
-////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////
 
 const otherPrpos = [
@@ -151,36 +175,54 @@ const otherPrpos = [
 	"PA=F",
 ];
 
+////////////////////////////////////////////////////////
+async function gtApiKey() {
+	const bdy = { action: "gtApiKy" };
+	const rslt = await ftchFnctn(bdy);
+	return rslt;
+}
+// طلب البيانات من الخادم
 async function ftchFnctn(body, url = null) {
 	if (!url) {
-		frbUrl = frbsUrls[frbsUrls.indexOf(frbUrl) + 1];
-		if (!frbUrl) frbUrl = frbsUrls[0];
+		frbIndex = gtNxtUrl(frbsUrls, frbIndex);
+		frbUrl = frbsUrls[frbIndex];
 		url = frbUrl;
 	}
-	// بقية الكود
-	const ftch =
+
+	const options =
 		body === null
-			? [url]
-			: [
-					url,
-					{
-						method: "POST",
-						headers: { "Content-Type": "application/json" },
-						body: JSON.stringify(body),
-					},
-			  ];
+			? undefined
+			: {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify(body),
+			};
+
 	try {
-		const response = await fetch(...ftch);
+		const response = await fetch(url, options);
+
+		if (!response.ok) {
+			throw new Error(
+				`HTTP Error ${response.status}: ${response.statusText}`
+			);
+		}
+
 		return await response.json();
+
 	} catch (error) {
 		console.error("Fetch error:", error);
 		throw error;
 	}
 }
 
+// طلب البيانات من Google Apps Script
 async function ftchFnctnAPPs(body) {
 	apScUrl = orgnUrls[orgnUrls.indexOf(apScUrl) + 1];
 	if (!apScUrl) apScUrl = orgnUrls[0];
+	console.log('apScUrl');
+	console.log(apScUrl);
 	try {
 		const response = await fetch(apScUrl, {
 			method: "POST",
@@ -194,3 +236,25 @@ async function ftchFnctnAPPs(body) {
 		throw error;
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
