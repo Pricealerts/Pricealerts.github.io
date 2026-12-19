@@ -139,16 +139,10 @@ async function manageAlertOnFirebase(action, alertData = null) {
 		else if (action === "setAlert" && !alertData.isAlrd) {
 			const alrtAddAry = ["id" + id, alertData];
 			alrtsStorg.push(alrtAddAry);
-			// 1. الحصول على إحداثيات القسم بالنسبة للشاشة الحالية
-			const rect = alertsList.getBoundingClientRect();
-			// 2. حساب موضع أسفل القسم الفعلي في الصفحة
-			const targetBottom = rect.bottom + window.scrollY;
-			// 3. حساب نقطة التمرير: (أسفل القسم - ارتفاع الشاشة + مسافة 10px)
-			const scrollPosition = targetBottom - window.innerHeight + 10;
-			// 4. تنفيذ النزول السلس
-			window.scrollTo({
-				top: scrollPosition,
-				behavior: 'smooth'
+			
+			alertsList.scrollIntoView({
+				behavior: 'smooth', // تمرير ناعم وسلس
+				block: 'end'     // محاذاة أعلى القسم مع أعلى الشاشة
 			});
 		}
 		localStorage.setItem("alrtsStorg", JSON.stringify(alrtsStorg));
