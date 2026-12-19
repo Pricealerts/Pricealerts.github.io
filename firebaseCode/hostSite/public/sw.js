@@ -6,7 +6,7 @@ const filesToCache = [
   '/signin/jsCode.min.js', */
   '/offline.html',
 ];
-
+ 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(cacheName)
