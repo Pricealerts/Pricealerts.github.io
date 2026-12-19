@@ -1,14 +1,9 @@
-import { getDatabase } from "firebase-admin/database";
 import axios from "axios";
+import { getDb } from "./imprts.js";
 
 const BOT_TOKENEV = process.env.BOT_TOKEN;
 const chatIdAbdelhadi = process.env.DADI_CHAT_ID;
 
-let db;
-function getDb() {
-  if (!db) db = getDatabase();
-  return db;
-}
 
 const agents = [
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",

@@ -234,8 +234,12 @@ input[type="text"]:focus {
 	user-select: none;
 	padding-bottom: 50px;
 	z-index: 2;
+	touch-action: pan-x pan-y;
 }
 
+/* img {
+  touch-action: pan-x pan-y;
+} */
 .opPlc {
 	transform: scaleY(1);
 }

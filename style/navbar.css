@@ -68,11 +68,11 @@ body {
 	background: #bbb;
 	cursor: pointer;
 }
- .gradient-border-box {
-    padding: 4px; /* يمثل سُمك الإطار */
-     border-radius: 50%;  /* انسيابية الحواف */
-    background: linear-gradient(45deg, #ff007f, #ff8c00, #00e5ff, #8a2be2);
-  }
+.gradient-border-box {
+	padding: 4px; /* يمثل سُمك الإطار */
+	border-radius: 50%; /* انسيابية الحواف */
+	background: linear-gradient(45deg, #ff007f, #ff8c00, #00e5ff, #8a2be2);
+}
 .imgNavbar {
 	height: 50px;
 	border-radius: 50%;
@@ -85,7 +85,8 @@ body {
 	position: fixed;
 	top: 0;
 	left: 0; /* ← التعديل المهم */
-	height: 100vh;
+	height: 100vh; /* كبديل احتياطي للمتصفحات القديمة جداً */
+	height: 100dvh; /* الطول الفعلي المتاح للشاشة على الهاتف */
 	width: var(--sidebar-width);
 	background: var(--white);
 	border-right: 1px solid #ddd; /* بدل left */
@@ -94,6 +95,19 @@ body {
 	z-index: 200;
 	padding: 20px;
 }
+/* .bottom-div {
+	margin-top: auto;
+	padding-bottom: env(safe-area-inset-bottom);
+}
+.parent {
+	height: 100vh;  /* كبديل احتياطي للمتصفحات القديمة جداً 
+	height: 100dvh; /* الطول الفعلي المتاح للشاشة على الهاتف 
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between; /* يضع العناصر في الأعلى والأسفل 
+}
+ */
+
 
 .sidebar.open {
 	transform: translateX(0); /* يظهر */
