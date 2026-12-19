@@ -3,6 +3,7 @@ const currentPriceDisplay = gebi("currentPrice");
 const targetPriceInput = gebi("targetPrice");
 const searchPrice = gebi("searchPrice");
 const dropdownList = gebi("dropdownList");
+const alertsList = gebi("alertsList");
 const crncDsply = gebi("crncDsply");
 const cptoDsply = gebi("cptoDsply");
 const alertTypeBrowserCheckbox = gebi("alertTypeBrowser"); // تم تغيير الاسم
@@ -58,12 +59,12 @@ async function startPage() {
 			tlgChtIdInpt.value = slChId.value;
 			telegramChatId = slChId.value;
 		});
-		gebi("alertsList").innerHTML =
+		alertsList.innerHTML =
 			'<li class="no-alerts-message">جار التحميل...</li>';
 		tlgChtIdInpt.style.display = "none";
 	} else if (telegramChatId.length) {
 		tlgChtIdInpt.value = telegramChatId;
-		gebi("alertsList").innerHTML =
+		alertsList.innerHTML =
 			'<li class="no-alerts-message">جار التحميل...</li>';
 		loadUserAlertsDisplay();
 

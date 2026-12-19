@@ -1,5 +1,8 @@
 /* style.css */
 
+ html {
+    scroll-behavior: smooth;
+  }
 body {
 	background-color: #f0f2f5; /* لون خلفية فاتح */
 	color: #333;

@@ -73,97 +73,58 @@
 
  -->
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Price Alerts Login</title>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <style>
-        body { font-family: sans-serif; text-align: center; padding-top: 50px; }
-        #buttonDiv { margin: 20px auto; width: fit-content; }
-    </style>
-</head>
-<body>
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+		/>
+		<title>Price Alerts Login</title>
+        <style>
+  html {
+    scroll-behavior: smooth;
+  }
+</style>
 
-    <h2>تسجيل الدخول</h2>
-    
-    <div id="buttonDiv"></div>
 
-    <div id="status-message" style="margin-top: 20px; color: green;"></div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithCredential } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+	</head>
+	<body>
+        <a href="#targetDiv">انتقل إلى القسم</a>
+		<!-- الزر الذي سيضغط عليه المستخدم -->
+		<button id="scrollBtn">انتقل إلى القسم</button>
 
-         // إعدادات Firebase
-       const firebaseConfig = {
-	apiKey: "AIzaSyDIR4H7Jk3bJN_QZp-Cs4CbqpRmsKkUTxc",
-	authDomain: "pricealert-31787.firebaseapp.com",
-	databaseURL:
-		"https://pricealert-31787-default-rtdb.europe-west1.firebasedatabase.app",
-	projectId: "pricealert-31787",
-	storageBucket: "pricealert-31787.firebasestorage.app",
-	messagingSenderId: "200237716010",
-	appId: "1:200237716010:web:65a9e33254d2302339a953",
-	measurementId: "G-L693265WLN",
-};
+		<!-- مسافة للتجربة -->
+		<div style="height: 1000px"></div>
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
+		<!-- القسم (div) المستهدف -->
+		<div id="targetDiv" style="background-color: blue;">
+			<h2>وصلت إلى القسم المطلوب!</h2>
+		</div>
+        <div style="height: 100px;">ba9i lt7t</div>
+		<script>
+			const button = document.getElementById('scrollBtn');
+const target = document.getElementById('targetDiv');
 
-        // هذه الدالة ستعمل سواء ضغط المستخدم على الزر أو على النافذة المنبثقة
-        window.handleCredentialResponse = (response) => {
-            console.log("تم استلام التوكن...");
-            
-            // تحويل التوكن لبيانات يفهمها Firebase
-            const credential = GoogleAuthProvider.credential(response.credential);
+button.addEventListener('click', function() {
+  // 1. الحصول على إحداثيات القسم بالنسبة للشاشة الحالية
+  const rect = target.getBoundingClientRect();
+  
+  // 2. حساب موضع أسفل القسم الفعلي في الصفحة
+  const targetBottom = rect.bottom + window.scrollY;
+  
+  // 3. حساب نقطة التمرير: (أسفل القسم - ارتفاع الشاشة + مسافة 10px)
+  const scrollPosition = targetBottom - window.innerHeight + 10;
 
-            signInWithCredential(auth, credential)
-                .then((result) => {
-                    document.getElementById('status-message').innerText = "تم تسجيل الدخول بنجاح: " + result.user.displayName;
-                    // إخفاء الزر بعد النجاح (اختياري)
-                    document.getElementById('buttonDiv').style.display = 'none';
-                })
-                .catch((error) => {
-                    console.error("Error:", error);
-                    document.getElementById('status-message').innerText = "حدث خطأ: " + error.message;
-                    document.getElementById('status-message').style.color = "red";
-                });
-        }
+  // 4. تنفيذ النزول السلس
+  window.scrollTo({
+    top: scrollPosition,
+    behavior: 'smooth'
+  });
+});
 
-        window.onload = function () {
-            // 1. التهيئة (مشتركة للزر والنافذة)
-            google.accounts.id.initialize({
-                client_id: "200237716010-fsre2cg3a1dgm666mb1qcq6gdhntl2sd.apps.googleusercontent.com", // لا تنس تغيير هذا
-                callback: handleCredentialResponse,
-                auto_select: false,
-                cancel_on_tap_outside: false
-            });
-
-            // 2. رسم الزر داخل الـ div
-            google.accounts.id.renderButton(
-                document.getElementById("buttonDiv"),
-                { 
-                    theme: "outline",  // الخيارات: "outline", "filled_blue", "filled_black"
-                    size: "large",     // الخيارات: "large", "medium", "small"
-                    text: "signin_with", // النص: "signin_with", "signup_with", "continue_with"
-                    shape: "rectangular", // الشكل: "rectangular", "pill"
-                    width: "250"       // عرض الزر بالبكسل
-                } 
-            );
-
-            // 3. إظهار النافذة المنبثقة (One Tap) أيضاً
-            google.accounts.id.prompt((notification) => {
-                if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-                    console.log("النافذة لم تظهر (ربما بسبب إغلاقها سابقاً أو إعدادات المتصفح)");
-                }
-            });
-        };
-        const tim = new Date().toISOString();
-        console.log(tim);
-        
-    </script>
-</body>
+		</script>
+	</body>
 </html>

@@ -24,12 +24,17 @@ const gtCbn = () => {
 	if (!localStorage.cbn) return false;
 	const cmp = localStorage.cmpt;
 	if (cmp && cmp > 2.5) gebi("gtOfCmpt").style.display = "block";
-	how = "onBns";
+
 
 	gebi("gtOfCmpt").addEventListener("click", () => {
+		console.log('cll');
+
+		how = "onBns";
 		onCmpt = true;
 		const bnfs = localStorage.bnfs * 0.8 || 1;
-		gebi("cntnr").innerHTML = `	إختر نوع الإشتراك : <br />
+		gebi('scrolr').style.display = 'none'
+		gebi('dotsContainer').style.display = 'none'
+		gebi("prDv").innerHTML = `	إختر نوع الإشتراك : <br />
 		<div id="choseAbonm" class="radio-group">
 			<label class="radio-card">
 				<input type="radio" name="option" value="2.5" checked />

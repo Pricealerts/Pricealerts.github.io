@@ -103,9 +103,8 @@ async function manageAlertOnFirebase(action, alertData = null) {
 	let data = {};
 	const id = alertData.id;
 	if (!alertData.nAfch) {
-		alertStatus.textContent = `جاري ${
-			action === "setAlert" ? "تعيين" : "حذف"
-		} التنبيه...`;
+		alertStatus.textContent = `جاري ${action === "setAlert" ? "تعيين" : "حذف"
+			} التنبيه...`;
 		alertStatus.style.color = "#007bff";
 	}
 	if (alertData.alTp === "t" || (action === "dltAlrt" && !alertData.nAfch)) {
@@ -129,9 +128,8 @@ async function manageAlertOnFirebase(action, alertData = null) {
 	if (data.status === "success") {
 		alertStatus.style.color = "green";
 		if (!alertData.nAfch) {
-			alertStatus.textContent = `${
-				action === "setAlert" ? "تم تعيين" : "تم حذف"
-			} التنبيه بنجاح.`;
+			alertStatus.textContent = `${action === "setAlert" ? "تم تعيين" : "تم حذف"
+				} التنبيه بنجاح.`;
 			setTimeout(() => {
 				alertStatus.textContent = "";
 			}, 4000);
@@ -141,19 +139,25 @@ async function manageAlertOnFirebase(action, alertData = null) {
 		else if (action === "setAlert" && !alertData.isAlrd) {
 			const alrtAddAry = ["id" + id, alertData];
 			alrtsStorg.push(alrtAddAry);
+			// 1. الحصول على إحداثيات القسم بالنسبة للشاشة الحالية
+			const rect = alertsList.getBoundingClientRect();
+			// 2. حساب موضع أسفل القسم الفعلي في الصفحة
+			const targetBottom = rect.bottom + window.scrollY;
+			// 3. حساب نقطة التمرير: (أسفل القسم - ارتفاع الشاشة + مسافة 10px)
+			const scrollPosition = targetBottom - window.innerHeight + 10;
+			// 4. تنفيذ النزول السلس
+			window.scrollTo({
+				top: scrollPosition,
+				behavior: 'smooth'
+			});
 		}
 		localStorage.setItem("alrtsStorg", JSON.stringify(alrtsStorg));
 		renderAlerts();
-		if (!alertData.isAlrd && action === "setAlert") {
-			await checkForBrowserAlerts(); // فحص فوري
-		}
+		if (!alertData.isAlrd && action === "setAlert") await checkForBrowserAlerts(); // فحص فوري
 		return true;
 	} else if (data.status == "notPaid") {
 		geb("toPymnt").classList.remove("n");
 		localStorage.py = false;
-		/* alertStatus.textContent =
-			"انتهت صلاحية الإشتراك في النسخة المجانية عليك الإشتراك في النسخة المدفوعة لمواصلة العملية";
-		alertStatus.style.color = "red"; */
 		return false;
 	} else if (data.status == "notSuccess") {
 		alertStatus.textContent =
@@ -162,9 +166,8 @@ async function manageAlertOnFirebase(action, alertData = null) {
 		console.log(data);
 		return false;
 	} else {
-		alertStatus.textContent = `فشل ${
-			action === "setAlert" ? "تعيين" : "حذف"
-		} التنبيه: ${data.message || "خطأ غير معروف."}`;
+		alertStatus.textContent = `فشل ${action === "setAlert" ? "تعيين" : "حذف"
+			} التنبيه: ${data.message || "خطأ غير معروف."}`;
 		alertStatus.style.color = "red";
 		console.error("خطأ في استجابة  firebase:", data);
 		return false;

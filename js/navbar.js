@@ -47,7 +47,7 @@ sidebar.className = "sidebar";
 
 sidebar.innerHTML = `<!-- Sidebar (LEFT) -->
 			<h3>القائمة</h3>
-			<a href="${sit}/">
+			<a href="./">
 				الرئيسية
 				<img src="${sit2}/imgs/web/home-alt-1-svgrepo-com.svg" 
 					alt="home"></a>
@@ -79,7 +79,7 @@ navbar.innerHTML = `
 		<div class="navbar">
 		<!-- صندوق بإطار ثابت -->
   			<div class="${brdrImg}">
-				<a href="${sit}" style= "height: 100%; display: flex; align-items: center;">
+				<a href="./" style= "height: 100%; display: flex; align-items: center;">
 					<img id="imgNavbar" class="imgNavbar" src="${UserImage}" alt="">
 				</a>
 			 </div>

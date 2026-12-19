@@ -126,7 +126,7 @@ async function cntctUser(data) {
 				شكرا`;
 			const sendMsg = await sendTelegramMessage(idChat, message);
 			if (sendMsg.success) {
-				await callDb.set(c);
+				await callDb.set(counter);
 				rspns.okRspns = true;
 			} else {
 				rspns.status = "notSuccess";
