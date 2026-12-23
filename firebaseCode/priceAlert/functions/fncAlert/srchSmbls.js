@@ -320,7 +320,10 @@ async function chngOfDb(promises) {
  * دالة لإرسال رسالة Telegram.
  */
 async function sendTelegramMessage(chatId, messageText) {
-	token || process.env.BOT_TOKEN;
+	token =token || process.env.BOT_TOKEN;
+	console.log('token is');
+	console.log(token);
+	
 	let rspns = {};
 	const TELEGRAM_API_URL = `https://api.telegram.org/bot${token}/sendMessage`;
 	let payload = {

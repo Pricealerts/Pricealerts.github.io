@@ -2,9 +2,9 @@ const cacheName = 'pwa-cache-v1.0.47';
 const filesToCache = [
   '/',
   '/index.html',
-  /* '/signin/index.html',
+  '/signin/index.html',
   '/signin/jsCode.min.js',
-  '/offline.html', */
+  '/offline.html',
 ];
 
 self.addEventListener('install', event => {

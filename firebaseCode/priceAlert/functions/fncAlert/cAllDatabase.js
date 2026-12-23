@@ -117,6 +117,9 @@ async function cntctUser(data) {
 		const callDb = db.ref(`alCId/c${idChat}`);
 		const getChId = await callDb.get();
 		let counter = 1; //counter
+		console.log('data is ');
+		console.log(JSON.stringify(data));
+		
 		if (!getChId.exists()) {
 			let message = `لقد قمت بتعين تنبيه على  ${EXCHANGES_CONFIG[data.e].name}! 
 				ل<b> ${data.s} </b>  
