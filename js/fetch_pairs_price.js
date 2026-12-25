@@ -178,8 +178,6 @@ async function fetchTradingPairs(exchangeId) {
 				return [];
 		}
 		dropdownList.innerHTML = "";
-		console.log('symbols is');
-		console.log(symbols);
 
 		if (symbols && symbols.length > 0) {
 			symbols.sort();
