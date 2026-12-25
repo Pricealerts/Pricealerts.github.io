@@ -35,7 +35,7 @@
 		<title>منبه الأسعار</title>
 		<link rel="stylesheet" href="https://pricealerts.github.io/style.min.css" />
 		<!-- Poure applecation -->
-		<link rel="manifest" href="https://pricealerts.github.io/manifest.json" />
+		<link rel="manifest" href="./manifest.json" />
 		<meta name="theme-color" content="#f0f2f5" />
 		<link
 			rel="icon"
@@ -294,31 +294,40 @@
 		</script>
 
 		<script>
-			if ("serviceWorker" in navigator) {
-				navigator.serviceWorker
-					.register("/sw.js")
-					.then(registration => {
-						registration.addEventListener("updatefound", () => {
-							const newWorker = registration.installing;
-							if (!newWorker) return;
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker
+        .register("/sw.js")
+        .then((registration) => {
+          registration.addEventListener("updatefound", () => {
+            const newWorker = registration.installing;
+            if (!newWorker) return;
 
-							newWorker.addEventListener("statechange", () => {
-								if (
-									newWorker.state === "installed" &&
-									navigator.serviceWorker.controller
-								) {
-									console.log("🔄 تم تحديث الموقع");
-									// خيار 1: إعادة تحميل مباشرة
-									window.location.reload();
-									// خيار 2 (أفضل): إشعار المستخدم
-									// alert("تم تحديث الموقع، سيتم إعادة تحميل الصفحة");
-								}
-							});
-						});
-					})
-					.catch(err => console.error("SW Error:", err));
-			}
-		</script>
+            newWorker.addEventListener("statechange", () => {
+              if (
+                newWorker.state === "installed" &&
+                navigator.serviceWorker.controller
+              ) {
+                console.log("🔄 يتوفر تحديث جديد للتطبيق");
+                // يمكنك هنا إظهار زر أو رسالة للمستخدم ليوافق على التحديث
+              }
+            });
+          });
+        })
+        .catch((err) => console.error("SW Error:", err));
+
+      // إعادة التحميل بأمان فقط عندما يتفعل الـ Service Worker الجديد فعلياً
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
+    });
+  }
+</script>
+
 
 		<script
 			type="module"
