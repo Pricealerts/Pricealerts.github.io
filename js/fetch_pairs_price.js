@@ -20,7 +20,7 @@ async function fnAndStrg(nmStrg, nmDy, fnctn, bdy = nmStrg, url = null) {
 			} else {
 				return await gtData(); //symbols
 			}
-		}else return await gtData();
+		} else return await gtData();
 	} catch (error) {
 		localStrg = null;
 	}
@@ -28,7 +28,7 @@ async function fnAndStrg(nmStrg, nmDy, fnctn, bdy = nmStrg, url = null) {
 		let pr = url === null ? [bdy] : [bdy, url];
 		console.log('pr is');
 		console.log(pr);
-		
+
 		let data = await fnctn(...pr);
 		if (data.Data) data = Object.keys(data.Data);
 		const tolclStrg = { data, time: today };
@@ -167,9 +167,9 @@ async function fetchTradingPairs(exchangeId) {
 			case "gateIoSmbls":
 				bdy = {
 					action: "stocksExchange",
-					smbl:exchangeId
+					smbl: exchangeId
 				};
-				symbols = await fnAndStrg(exchangeId, 30, ftchFnctn,bdy);
+				symbols = await fnAndStrg(exchangeId, 30, ftchFnctn, bdy);
 				break;
 			case "other":
 				symbols = otherPrpos;
@@ -315,7 +315,7 @@ async function fetchCurrentPrice(
 
 						const latestPrice = parseFloat(quote["05. price"]) || false;
 						//console.log('is nn is '+ isNaN(latestPrice));
-						
+
 						if (isNaN(latestPrice) || !quote) {
 							rslt = await ftchFnctn({ action: "gtPr", smbl: symbol });
 							alphvntgVal = false;
@@ -333,9 +333,10 @@ async function fetchCurrentPrice(
 				}
 
 				//console.log("rslt is " +JSON.stringify(rslt));
-				if (rslt);
+
 				if (rslt.error && rfrsh < 3) {
-					//await fetchCurrentPrice(exchangeId, symbol, prmrFtch, brwsrAlrt);
+					rfrsh++;
+					await fetchCurrentPrice(exchangeId, symbol, prmrFtch, brwsrAlrt);
 					return false;
 				}
 				if (rslt.symbol != symbol) gebi("searchPrice").value = rslt.symbol;
