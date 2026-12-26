@@ -11,15 +11,6 @@ if (!getApps().length) {
 
 
 
-// دالة مساعدة لإرسال طلبات تيليجرام
-async function sendTelegram(telegramApiUrl, payload) {
-	const res = await fetch(telegramApiUrl, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify(payload),
-	});
-	return res.json();
-}
 
 // ==========================================
 // 1. دالة الطلبات الرئيسية (مع تحسينات الأداء و CORS)
@@ -134,12 +125,21 @@ export const telegramWebhook = onRequest(
 // ==========================================
 // 4. بوت الدعم الفني والردود
 // ==========================================
+// دالة مساعدة لإرسال طلبات تيليجرام
+async function sendTelegram(telegramApiUrl, payload) {
+	const res = await fetch(telegramApiUrl, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(payload),
+	});
+	return res.json();
+}
 
 export const telegramWebhook3 = onRequest(// nta3 khdmt 3omalaa
 	{ region: "europe-west1" },
 	async (req, res) => {
 		try {
-			 await tlgrmWbhk(req, res);
+			await tlgrmWbhk(req, res);
 			return res.status(200)//.json(response);
 		} catch (err) {
 			console.error("Internal Error in rqstStocks:", err);
@@ -147,4 +147,4 @@ export const telegramWebhook3 = onRequest(// nta3 khdmt 3omalaa
 		}
 
 
-});
+	});

@@ -47,8 +47,8 @@ async function getExchangeSymbols() {
   try {
     const promises = exchngsStk.map((e) => exchangeSymbols(e));
     promises.push(
-      gtStocks("https://datahub.io"),
-      gtStocks("https://datahub.io"),
+      gtStocks("https://datahub.io/core/nasdaq-listings/r/nasdaq-listed.csv"),
+      gtStocks("https://datahub.io/core/nyse-other-listings/r/nyse-listed.csv"),
       gateIoSmblsFn()
     );
     exchngsStk.push("nasdaq", "nyse", "gateIoSmbls");
@@ -78,7 +78,7 @@ async function getExchangeSymbols() {
 
 async function exchangeSymbols(exchange) {
   try {
-    const url = `https://twelvedata.com${exchange}`;
+    const url = `https://api.twelvedata.com/stocks?exchange=${exchange}`;
     const res = await axios.get(url);
     return res.data?.data?.map((i) => i.symbol) || [];
   } catch (error) {
@@ -89,7 +89,7 @@ async function exchangeSymbols(exchange) {
 
 async function gateIoSmblsFn() {
   try {
-    const url = "https://gateio.ws";
+    const url = "https://api.gateio.ws/api/v4/spot/tickers";
     const res = await axios.get(url);
     const tickers = res.data;
     if (!Array.isArray(tickers)) {
@@ -139,7 +139,7 @@ async function stocksExchange(exchange) {
 // البحث عن الرموز في Yahoo Finance
 // ------------------------
 async function srchSmbls(smbl) {
-  const apiUrl = `https://yahoo.com${smbl}`;
+  const apiUrl = `https://query1.finance.yahoo.com/v1/finance/search?q=${smbl}`;
   const responseFnl = [];
   try {
     const rslt = (await axios.get(apiUrl, getRandomAgent())).data?.quotes || [];
@@ -166,9 +166,9 @@ async function price(smbl, retries = 0) {
   }
 
   const urlPrice = (s) =>
-    `https://yahoo.com{s}?interval=1h&range=1d`;
+    `https://query1.finance.yahoo.com/v8/finance/chart/${s}?interval=1h&range=1d`;
   const searchUrl = (s) =>
-    `https://yahoo.com{s}`;
+    `https://query2.finance.yahoo.com/v1/finance/search?q=${s}`;
   const config = getRandomAgent();
 
   try {
@@ -204,12 +204,14 @@ async function price(smbl, retries = 0) {
       }
     }
 
-    const finalPrice = lastClose || meta.regularMarketPrice;
+    let fnlPrc = lastClose || meta.regularMarketPrice;
+    // إذا كان الرقم صغيراً جداً (أصغر من 0.01) وأكبر من الصفر، اتركه كما هو
+    if (Math.abs(fnlPrc) >= 0.01) fnlPrc = Number(fnlPrc.toFixed(4));
 
     return {
       symbol: meta.symbol,
-      price: finalPrice,
-      close: finalPrice, // أُبقيت للتوافق مع الكود القديم
+      price: fnlPrc,
+      close: fnlPrc, // أُبقيت للتوافق مع الكود القديم
       currency: meta.currency,
       name: meta.longName || meta.shortName,
       exchangeName: meta.exchangeName,

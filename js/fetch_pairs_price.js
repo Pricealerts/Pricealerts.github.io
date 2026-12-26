@@ -9,20 +9,15 @@ async function fnAndStrg(nmStrg, nmDy, fnctn, bdy = nmStrg, url = null) {
 	let nmbrDays = 100;
 	let localStrg = localStorage.getItem(nmStrg);
 	const today = Date.now();
-	console.log("fat 12");
 
 	try {
 		if (localStrg) {
-			console.log('fat 16');
-
 			localStrg = JSON.parse(localStrg);
 			const locaTim = localStrg.time;
 			nmbrDays = (today - locaTim) / (1000 * 60 * 60 * 24);
 			if (nmbrDays < nmDy) {
-				console.log('fat 22');
 				return localStrg.data;
 			} else {
-				console.log('fat 25');
 				return await gtData(); //symbols
 			}
 		}else return await gtData();
@@ -31,6 +26,9 @@ async function fnAndStrg(nmStrg, nmDy, fnctn, bdy = nmStrg, url = null) {
 	}
 	async function gtData() {
 		let pr = url === null ? [bdy] : [bdy, url];
+		console.log('pr is');
+		console.log(pr);
+		
 		let data = await fnctn(...pr);
 		if (data.Data) data = Object.keys(data.Data);
 		const tolclStrg = { data, time: today };
@@ -100,7 +98,6 @@ async function fetchTradingPairs(exchangeId) {
 					action: "cryptoSymbols",
 					url: exchange.exchangeInfoUrl,
 				};
-				console.log("fat 100");
 
 				symbols = await fnAndStrg(exchangeId, 1, ftchFnctnAPPs, bdy);
 				break;
@@ -168,7 +165,11 @@ async function fetchTradingPairs(exchangeId) {
 			case "XPAR":
 			case "XSHE":
 			case "gateIoSmbls":
-				symbols = await fnAndStrg(exchangeId, 30, ftchFnctnAPPs);
+				bdy = {
+					action: "stocksExchange",
+					smbl:exchangeId
+				};
+				symbols = await fnAndStrg(exchangeId, 30, ftchFnctn,bdy);
 				break;
 			case "other":
 				symbols = otherPrpos;
@@ -308,11 +309,13 @@ async function fetchCurrentPrice(
 							method: "GET",
 						});
 						data = await response.json();
+						//console.log(data);
 						const quote = data["Global Quote"] || false;
 						//console.log("quote is : " + JSON.stringify(quote));
 
 						const latestPrice = parseFloat(quote["05. price"]) || false;
 						//console.log('is nn is '+ isNaN(latestPrice));
+						
 						if (isNaN(latestPrice) || !quote) {
 							rslt = await ftchFnctn({ action: "gtPr", smbl: symbol });
 							alphvntgVal = false;

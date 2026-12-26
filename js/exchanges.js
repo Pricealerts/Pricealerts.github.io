@@ -1,12 +1,12 @@
 
 let orgnUrls = [
-	"https://script.google.com/macros/s/AKfycbzfgbjh4pMa6vtgtvkGulxe3mMJfxRuS1lk-OtL8Cza7LcSYYshxSpPTx7nXbKO4G3aSQ/exec",
+	"https://script.google.com/macros/s/AKfycbzfgbjh4pMa6vtgtvkGulxe3mMJfxRuS1lk-OtL8Cza7LcSYYshxSpPTx7nXbKO4G3aSQ/exec"/* ,
 	"https://script.google.com/macros/s/AKfycbyIGH7SLi-lqK_ZdwNDgebCgzeV1pjqSaM8sgtgqBOvzFyHHMGAqm71l0MslLzwXwyG/exec",
 	"https://script.google.com/macros/s/AKfycbxOuh1YRl6ObJOKWXz1kMMeohQDeaVNXxnIuUfKUgkJvwmpVUU6IeWKIGwVekXRhXq8Jw/exec",
 	"https://script.google.com/macros/s/AKfycbzZvsX-TrjPLhjxn_unHOqNY83lzp-nkYqdEwSIqBymgUp9Gy8kxLm17j9c3uTJLAR4/exec",
 	"https://script.google.com/macros/s/AKfycbz9Tg0CDt8veAVGAEE8sJiKU0Y9t15KFurlvuEi0sVR2EseFH4iWBJIRpyVsvVU8HEh/exec",
 	"https://script.google.com/macros/s/AKfycbxBEhgPiJCXqp-Y8oRA70o80jpMPnoa1fYmYX-EiubqL1ek_gl4gvx13UdOWvr0XCry/exec",
-	"https://script.google.com/macros/s/AKfycbxzZmeqF3beh2csmPaNwMKbBjPt-x50Rek3yk6_X4-FDfxbz9YIcwMjicPTuZI9x7j2/exec",
+	"https://script.google.com/macros/s/AKfycbxzZmeqF3beh2csmPaNwMKbBjPt-x50Rek3yk6_X4-FDfxbz9YIcwMjicPTuZI9x7j2/exec", */
 ];
 
 let frbsUrls = [
@@ -55,8 +55,8 @@ const EXCHANGES = {
 		tickerPriceUrl: "https://api.mexc.com/api/v3/ticker/price",
 		intervalData: 10000,
 	},
-	
-	
+
+
 	kucoin: {
 		name: "KuCoin",
 		exchangeInfoUrl: "https://api.kucoin.com/api/v2/symbols",
@@ -184,7 +184,8 @@ async function gtApiKey() {
 // طلب البيانات من الخادم
 async function ftchFnctn(body, url = null) {
 	if (!url) {
-		frbIndex = gtNxtUrl(frbsUrls, frbIndex);
+		frbIndex = (frbIndex + 1) % frbsUrls.length;
+		//gtNxtUrl(frbsUrls, frbIndex);
 		frbUrl = frbsUrls[frbIndex];
 		url = frbUrl;
 	}
